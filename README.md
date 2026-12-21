@@ -40,7 +40,7 @@ Os itens de área são aproximações para polígonos e podem conter erros de po
 
 Este projeto está licenciado sob os termos da [GNU General Public License v3.0 (GPLv3)](https://www.gnu.org/licenses/gpl-3.0.html), em total conformidade com as dependências integradas (incluindo a GNU Scientific Library - GSL e o componente QXmlPutGet).
 
-Você é livre para usar, estudar, modificar e redistribuir este software e suas versões derivadas, desde que quaisquer distribuições preservem os créditos de autoria original e mantenham o mesmo licenciamento livre e de código aberto sob a GPLv3. Consulte o arquivo [LICENCE](LICENCE) para obter o texto integral da licença.
+Você é livre para usar, estudar, modificar e redistribuir este software e suas versões derivadas, desde que quaisquer distribuições preservem os créditos de autoria original e mantenham o mesmo licenciamento livre e de código aberto sob a GPLv3. Consulte o arquivo LICENCE para obter o texto integral da licença.
 
 ## Referências externas
 
