@@ -9,7 +9,7 @@
 #include <QApplication>
 #include <QDragLeaveEvent>
 
-// NOTE: Ordenar os pontos por nome(?)
+
 kamalTree::kamalTree(QWidget *parent) :
     QTreeWidget(parent)
 {
@@ -57,133 +57,94 @@ void kamalTree::removeChild(QTreeWidgetItem *child)
     delete child;
 }
 
-// NOTE: Faz sentido multiseleção para feixes?
 void kamalTree::dropEvent(QDropEvent *event)
 {
-    QString group;
+    QTreeWidgetItem *target = itemAt(event->pos());
+    if ( !target ) {
+        qDebug() << "Falha ao executar a ação";
+        event->ignore();
+        return;
+    }
 
-    QModelIndexList idxSelectedItems = this->selectionModel()->selectedRows();
-    QList<QTreeWidgetItem *> itens = this->selectedItems();
+    QTreeWidgetItem *targetGroup = target->parent() ? target->parent() : target;
+    if ( targetGroup != groupPoints && targetGroup != groupBeans
+         && targetGroup != groupERMs && targetGroup != groupCircles ) {
+        event->ignore();
+        return;
+    }
+
+    const QList<QTreeWidgetItem *> itens = this->selectedItems();
+    const bool isMove = (event->proposedAction() == Qt::MoveAction);
 
     QApplication::setOverrideCursor(Qt::WaitCursor);
 
-    for(int i=0; i< idxSelectedItems.count(); i++)
+    for (QTreeWidgetItem *item : itens)
     {
-        QTreeWidgetItem *item = itens.at(i);
-
-        if ( ! itemAt(event->pos()) ) {
-            qDebug() << "Falha ao executar a ação";
-            event->ignore();
-            return;
-        }
-
-        if ( itemAt(event->pos())->parent() ) {
-            group = itemAt(event->pos())->parent()->text(0);
-        } else {
-            group = itemAt(event->pos())->text(0);
-        }
-
-        if ( dynamic_cast<qtbeamitem*>(item) == nullptr ){
-            qDebug() << "dynamic_cast fail -> item nullptr";
+        // Ignore null, top-level group items, and disabled items left over from previous files.
+        if ( !item || !item->parent() || item->isDisabled() ) {
             continue;
         }
 
-        if ( event->proposedAction() == Qt::MoveAction )
-            QTreeWidget::dropEvent(event);
+        auto *beam   = dynamic_cast<qtbeamitem*>(item);
+        auto *point  = dynamic_cast<qtpointitem*>(item);
+        auto *circle = dynamic_cast<qtcircleitem*>(item);
 
-        if ( group == "Pontos" && dynamic_cast<qtbeamitem*>(item)) {
-            if ( event->proposedAction() == Qt::MoveAction ) {
-                toPoint( dynamic_cast<qtbeamitem*>(item), item->parent() );
-                this->removeChild( item );
-            } else {
-                toPoint( dynamic_cast<qtbeamitem*>(item), groupPoints );
-            }
+        if ( !beam && !point && !circle ) {
+            qDebug() << "dynamic_cast fail -> item unsupported";
+            continue;
         }
 
-        if ( group == "Pontos" && dynamic_cast<qtcircleitem*>(item)) {
-            if ( event->proposedAction() == Qt::MoveAction ) {
-                toPoint( dynamic_cast<qtcircleitem*>(item), item->parent() );
-                this->removeChild( item );
-            } else {
-                toPoint( dynamic_cast<qtcircleitem*>(item), groupPoints );
-            }
+        bool converted = false;
+
+        if ( targetGroup == groupPoints && beam ) {
+            toPoint( beam, groupPoints );
+            converted = true;
+        } else if ( targetGroup == groupPoints && circle ) {
+            toPoint( circle, groupPoints );
+            converted = true;
+        } else if ( targetGroup == groupBeans && point ) {
+            toBeam( point, qtbeamitem::MAN, groupBeans );
+            converted = true;
+        } else if ( targetGroup == groupERMs && point ) {
+            toBeam( point, qtbeamitem::ERM, groupERMs );
+            converted = true;
+        } else if ( targetGroup == groupBeans && circle ) {
+            toBeam( circle, qtbeamitem::MAN, groupBeans );
+            converted = true;
+        } else if ( targetGroup == groupERMs && circle ) {
+            toBeam( circle, qtbeamitem::ERM, groupERMs );
+            converted = true;
+        } else if ( targetGroup == groupBeans && beam ) {
+            toBeam( beam, qtbeamitem::MAN, groupBeans );
+            converted = true;
+        } else if ( targetGroup == groupERMs && beam ) {
+            toBeam( beam, qtbeamitem::ERM, groupERMs );
+            converted = true;
+        } else if ( targetGroup == groupCircles && point ) {
+            toCircle( point, groupCircles );
+            converted = true;
+        } else if ( targetGroup == groupCircles && beam ) {
+            toCircle( beam, groupCircles );
+            converted = true;
         }
 
-        if ( group == "Feixes Manuais" && dynamic_cast<qtpointitem*>(item)) {
-            if ( event->proposedAction() == Qt::MoveAction ) {
-                toBeam( dynamic_cast<qtpointitem*>(item), qtbeamitem::MAN, item->parent() );
-                this->removeChild( item );
-            } else {
-                toBeam( dynamic_cast<qtpointitem*>(item), qtbeamitem::MAN, groupBeans );
-            }
-        }
-
-        if ( group == "Feixes de Estação" && dynamic_cast<qtpointitem*>(item)) {
-            if ( event->proposedAction() == Qt::MoveAction ) {
-                toBeam( dynamic_cast<qtpointitem*>(item), qtbeamitem::ERM, item->parent() );
-                this->removeChild( item );
-            } else {
-                toBeam( dynamic_cast<qtpointitem*>(item), qtbeamitem::ERM, groupERMs );
-            }
-        }
-
-        if ( group == "Feixes Manuais" && dynamic_cast<qtcircleitem*>(item)) {
-            if ( event->proposedAction() == Qt::MoveAction ) {
-                toBeam( dynamic_cast<qtcircleitem*>(item), qtbeamitem::MAN, item->parent() );
-                this->removeChild( item );
-            } else {
-                toBeam( dynamic_cast<qtcircleitem*>(item), qtbeamitem::MAN, groupBeans );
-            }
-        }
-
-        if ( group == "Feixes de Estação" && dynamic_cast<qtcircleitem*>(item)) {
-            if ( event->proposedAction() == Qt::MoveAction ) {
-                toBeam( dynamic_cast<qtcircleitem*>(item), qtbeamitem::ERM, item->parent() );
-                this->removeChild( item );
-            } else {
-                toBeam( dynamic_cast<qtcircleitem*>(item), qtbeamitem::ERM, groupERMs );
-            }
-        }
-
-        if ( group == "Feixes Manuais" && dynamic_cast<qtbeamitem*>(item)) {
-            if ( event->proposedAction() == Qt::MoveAction ) {
-                toBeam( dynamic_cast<qtbeamitem*>(item), qtbeamitem::MAN, item->parent() );
-                this->removeChild( item );
-            } else {
-                toBeam( dynamic_cast<qtbeamitem*>(item), qtbeamitem::MAN, groupBeans );
-            }
-        }
-
-        if ( group == "Feixes de Estação" && dynamic_cast<qtbeamitem*>(item)) {
-            if ( event->proposedAction() == Qt::MoveAction ) {
-                toBeam( dynamic_cast<qtbeamitem*>(item), qtbeamitem::ERM, item->parent() );
-                this->removeChild( item );
-            } else {
-                toBeam( dynamic_cast<qtbeamitem*>(item), qtbeamitem::ERM, groupERMs );
-            }
-        }
-
-        if ( group == "Área" && dynamic_cast<qtpointitem*>(item)) {
-            if ( event->proposedAction() == Qt::MoveAction ) {
-                toCircle( dynamic_cast<qtpointitem*>(item), item->parent() );
-                this->removeChild( item );
-            } else {
-                toCircle( dynamic_cast<qtpointitem*>(item), groupCircles );
-            }
-        }
-
-        if ( group == "Área" && dynamic_cast<qtbeamitem*>(item)) {
-            if ( event->proposedAction() == Qt::MoveAction ) {
-                toCircle( dynamic_cast<qtbeamitem*>(item), item->parent() );
-                this->removeChild( item );
-            } else {
-                toCircle( dynamic_cast<qtbeamitem*>(item), groupCircles );
-            }
+        if ( converted && isMove ) {
+            this->removeChild( item );
         }
     }
+
     QApplication::restoreOverrideCursor();
+    if ( isMove ) {
+        // Prevent QAbstractItemView::startDrag() from removing rows a second time
+        // after removeChild() has already deleted the moved items.
+        // Note: Qt::IgnoreAction is used because InternalMove's possibleActions()
+        // only contains Qt::MoveAction, so setDropAction(Qt::CopyAction) is ignored.
+        event->setDropAction(Qt::IgnoreAction);
+        event->accept();
+    } else {
+        event->acceptProposedAction();
+    }
     emit itemMoved();
-    return;
 }
 
 void kamalTree::clearOldHandler()
@@ -238,7 +199,6 @@ void kamalTree::toPoint(qtcircleitem *ci, QTreeWidgetItem *where)
     groupPoints->setExpanded( true );
 }
 
-// NOTE: Verificar que as movimentações de/para beans, o alcance mantém o estado anterior.
 void kamalTree::toBeam(qtpointitem *pi, qtbeamitem::TYPE type, QTreeWidgetItem *where)
 {
     qtbeamitem *bi = new qtbeamitem();
