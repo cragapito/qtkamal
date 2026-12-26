@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Nested Folders</name>
+    <Folder>
+      <name>Level 1</name>
+      <Folder>
+        <name>Level 2</name>
+        <Placemark>
+          <name>Deep Point</name>
+          <styleUrl>#sn_place</styleUrl>
+          <Point>
+            <coordinates>-45.0,-22.0,0</coordinates>
+          </Point>
+        </Placemark>
+        <Placemark>
+          <name>Deep Sector</name>
+          <styleUrl>#sn_cir</styleUrl>
+          <Polygon>
+            <outerBoundaryIs>
+              <LinearRing tipo="1" radius="5" points="10" azimute="90" abertura="30" center="-45.0, -22.0">
+                <coordinates>-45.0,-22.0,0 -44.95,-22.0,0 -45.0,-22.0,0 </coordinates>
+              </LinearRing>
+            </outerBoundaryIs>
+          </Polygon>
+        </Placemark>
+      </Folder>
+    </Folder>
+  </Document>
+</kml>
