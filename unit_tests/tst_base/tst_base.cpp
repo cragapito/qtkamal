@@ -1,9 +1,17 @@
 #include <QtTest/QtTest>
 #include <cmath>
+#include <limits>
 #include <sstream>
 
 #include "src/base/Point.h"
 #include "src/base/Straight.h"
+
+namespace {
+class StraightProbe : public Straight {
+public:
+    StraightProbe(double a, double b, double c) : Straight(a, b, c) {}
+};
+}
 
 class TestBase : public QObject
 {
@@ -15,7 +23,8 @@ private slots:
     void point_parameterizedConstructor();
     void point_distance_sameQuadrant();
     void point_distance_zero();
-    void point_distance_oppositeSigns_bug();
+    void point_distance_oppositeSigns();
+    void point_special_right_triangles();
     void point_streamOperator();
 
     // --- Straight ---
@@ -24,6 +33,7 @@ private slots:
     void straight_fromTwoPoints();
     void straight_fromTwoPoints_vertical();
     void straight_fromTwoPoints_identical_bug();
+    void straight_isValid_invalidCases();
     void straight_streamOperator();
 
     // --- Template para dados reais ---
@@ -62,16 +72,39 @@ void TestBase::point_distance_zero()
     QCOMPARE(a - a, 0.0);
 }
 
-void TestBase::point_distance_oppositeSigns_bug()
+void TestBase::point_distance_oppositeSigns()
 {
-    // DEFEITO CONHECIDO em src/base/Point.cpp:15:
-    // Usa fabs(b.x) - fabs(this->x) em vez de (b.x - this->x),
-    // fazendo pontos simétricos em relação à origem terem distância 0.
     Point a(-1.0, 0.0);
     Point b( 1.0, 0.0);
     double d = a - b;
-    QEXPECT_FAIL("", "DEFEITO em Point::operator-: usa fabs(b.x)-fabs(this->x)", Continue);
     QCOMPARE(d, 2.0);
+}
+
+void TestBase::point_special_right_triangles()
+{
+    // 3 - 4 - 5
+    Point a(0.0, 0.0);
+    Point b(3.0, 0.0);
+    Point c(0.0, 4.0);
+    QCOMPARE(b - c, 5.0);
+
+    // 5 - 12 - 13
+    a = Point(0.0, 0.0);
+    b = Point(5.0, 0.0);
+    c = Point(0.0, 12.0);
+    QCOMPARE(b - c, 13.0);
+
+    // 8 - 15 - 17
+    a = Point(0.0, 0.0);
+    b = Point(8.0, 0.0);
+    c = Point(0.0, 15.0);
+    QCOMPARE(b - c, 17.0);
+
+    // 3 - 4 - 5
+    a = Point(-1.0, -1.0);
+    b = Point( 2.0, -1.0);
+    c = Point( -1.0, -5.0);
+    QCOMPARE(b - c, 5.0);
 }
 
 void TestBase::point_streamOperator()
@@ -105,7 +138,8 @@ void TestBase::straight_fromPointAndAngle()
     Point p(px, py);
     Straight s(p, angleDeg);
 
-    // O ponto base deve satisfazer a.x + b.y + c = 0
+    // O ponto base deve satisfazer a.x + b.y + c = 0 e a reta deve ser válida
+    QVERIFY(s.isValid());
     double eval = s.a * px + s.b * py + s.c;
     QVERIFY2(std::fabs(eval) < 1e-9, qPrintable(QString("resíduo = %1").arg(eval)));
 }
@@ -116,18 +150,19 @@ void TestBase::straight_fromTwoPoints()
     Point B(5.0, 10.0);
     Straight s(A, B);
 
+    QVERIFY(s.isValid());
     QVERIFY(std::fabs(s.a * A.x + s.b * A.y + s.c) < 1e-9);
     QVERIFY(std::fabs(s.a * B.x + s.b * B.y + s.c) < 1e-9);
 }
 
 void TestBase::straight_fromTwoPoints_vertical()
 {
-    // Reta vertical: B.x - A.x == 0 -> divisão por zero em Straight.cpp:32
-    // No padrão IEEE 754 pode resultar em ±inf -> atan = ±pi/2.
+    // Reta vertical: B.x - A.x == 0 -> tratada via std::atan2 sem divisão por zero
     Point A(2.0, 1.0);
     Point B(2.0, 5.0);
     Straight s(A, B);
 
+    QVERIFY(s.isValid());
     QVERIFY(std::isfinite(s.a));
     QVERIFY(std::isfinite(s.b));
     QVERIFY(std::isfinite(s.c));
@@ -137,13 +172,36 @@ void TestBase::straight_fromTwoPoints_vertical()
 
 void TestBase::straight_fromTwoPoints_identical_bug()
 {
-    // DEFEITO CONHECIDO em src/base/Straight.cpp:32:
-    // Pontos idênticos geram 0.0 / 0.0 = NaN sem validação.
+    // Pontos idênticos zeram a/b/c (equação degenerada 0x + 0y + 0 = 0) sem gerar NaN.
     Point A(2.0, 3.0);
     Straight s(A, A);
 
-    QEXPECT_FAIL("", "DEFEITO em Straight::define(A,B): 0/0 gera NaN quando A==B", Continue);
     QVERIFY(std::isfinite(s.a) && std::isfinite(s.b) && std::isfinite(s.c));
+    QCOMPARE(s.a, 0.0);
+    QCOMPARE(s.b, 0.0);
+    QCOMPARE(s.c, 0.0);
+    QVERIFY(!s.isValid());
+
+    // A checagem ingênua a*x + b*y + c == 0 passaria para qualquer ponto,
+    // reforçando a necessidade de validar com isValid().
+    QCOMPARE(s.a * 999.0 + s.b * -123.0 + s.c, 0.0);
+}
+
+void TestBase::straight_isValid_invalidCases()
+{
+    const double qnan = std::numeric_limits<double>::quiet_NaN();
+    const double inf  = std::numeric_limits<double>::infinity();
+
+    QVERIFY(!StraightProbe(0.0, 0.0, 0.0).isValid());
+    QVERIFY(!StraightProbe(0.0, 0.0, 5.0).isValid());
+    QVERIFY(!StraightProbe(qnan, 1.0, 0.0).isValid());
+    QVERIFY(!StraightProbe(1.0, inf, 0.0).isValid());
+    QVERIFY(!StraightProbe(1.0, 0.0, qnan).isValid());
+    QVERIFY(StraightProbe(1.0, -2.0, 3.0).isValid());
+
+    QVERIFY(!Straight(Point(qnan, 0.0), 45.0).isValid());
+    QVERIFY(!Straight(Point(0.0, 0.0), inf).isValid());
+    QVERIFY(!Straight(Point(qnan, 1.0), Point(2.0, 3.0)).isValid());
 }
 
 void TestBase::straight_streamOperator()
