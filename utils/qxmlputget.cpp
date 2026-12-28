@@ -595,7 +595,7 @@ void QXmlPut::putByteArray(const QString &tagName, const QByteArray &value, int 
   } else
     data = value.toBase64();
   
-  QString newLine = "\n";
+  const QByteArray newLine = "\n";
   QByteArray sepData;
   sepData.reserve(data.size() + (int)(data.size()/(double)blockWidth+0.5)*newLine.size());
   int p = 0;
