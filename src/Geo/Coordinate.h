@@ -37,6 +37,7 @@ public:
    */
 
     double dist ( const Coordinate &c );
+    using Point::operator-;
 	double operator- ( const Coordinate& c );
 
 	friend std::ostream& operator<< ( std::ostream& o, const Coordinate *p );
