@@ -59,10 +59,7 @@ void TestStyleFold::isInternalStyle_checksKnownAndUnknown()
 
 void TestStyleFold::mappedLineWidth_decimalSeparator_bug()
 {
-    // DEFEITO CONHECIDO em utils/stylefold.cpp:34:
-    // Usa vírgula ("1,4") em vez de ponto ("1.4"), inválido no schema KML (xsd:float).
     styleFold sf;
-    QEXPECT_FAIL("", "DEFEITO em styleFold::styleFold: largura sn_cir usa vírgula '1,4'", Continue);
     QCOMPARE(sf.mappedLineWidth.value("sn_cir"), QString("1.4"));
 }
 

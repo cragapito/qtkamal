@@ -31,7 +31,7 @@ styleFold::styleFold() {
   mappedLineColor.insert("sn_cir", "7f00aaff");
   mappedLineWidth.insert("sn_man", "10");
   mappedLineWidth.insert("sn_erm", "10");
-  mappedLineWidth.insert("sn_cir", "1,4");
+  mappedLineWidth.insert("sn_cir", "1.4");
 
   mappedPolyColor.insert("sn_cir", "66ffffaa");
 }
