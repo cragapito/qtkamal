@@ -1,5 +1,6 @@
 #include <QtTest/QtTest>
 #include <cmath>
+#include <limits>
 #include <sstream>
 
 #include "src/Geo/Coordinate.h"
@@ -15,19 +16,25 @@ private slots:
     void coord_decimalConstructor();
     void coord_gmsConstructor_southWest();
     void coord_gmsConstructor_northEast();
-    void coord_setGMS_zeroDegrees_bug();
+    void coord_setGMS_zeroDegrees();
     void coord_haversine_zero();
     void coord_haversine_knownCities();
     void coord_haversine_oneDegreeLat();
     void coord_haversine_symmetry();
+    void coord_isValid_cases();
+    void coord_haversine_antipodalAndInvalid();
     void coord_streamOperator();
 
     // --- Beam ---
     void beam_defaultConstructor();
     void beam_sourceConstructor();
+    void beam_initialState_isDegenerate();
     void beam_proj_cardinalDirections_data();
     void beam_proj_cardinalDirections();
     void beam_proj_distanceMatchesHaversine();
+    void beam_proj_zeroDistance_degenerateAndKeepsAzimute();
+    void beam_proj_invalidInputs_zeroesLine();
+    void beam_proj_crossAntimeridian_staysValid();
     void beam_azimute_withoutScope();
     void beam_azimute_roundTrip();
     void beam_proj_eastWestOnEquator_checkStraight();
@@ -71,18 +78,22 @@ void TestGeo::coord_gmsConstructor_northEast()
     QVERIFY(std::fabs(c.y - expLon) < 1e-9);
 }
 
-void TestGeo::coord_setGMS_zeroDegrees_bug()
+void TestGeo::coord_setGMS_zeroDegrees()
 {
-    // DEFEITO CONHECIDO em src/Geo/Coordinate.cpp:22-28:
-    // Usa (lat_gr > 0 ? ... : ...) em vez de >= 0 / sinal explícito.
-    // Para 0° 30' 0" norte/leste, retorna -0.5° em vez de +0.5°!
     Coordinate c;
     c.setGMS(0, 30, 0.0, 0, 15, 0.0);
-
-    QEXPECT_FAIL("", "DEFEITO em Coordinate::setGMS: lat_gr==0 cai no ramo negativo", Continue);
     QVERIFY(std::fabs(c.x - 0.5) < 1e-9);
-    QEXPECT_FAIL("", "DEFEITO em Coordinate::setGMS: lon_gr==0 cai no ramo negativo", Continue);
     QVERIFY(std::fabs(c.y - 0.25) < 1e-9);
+
+    // Com sinal explícito para 0° Sul / 0° Oeste
+    c.setGMS(0, 30, 0.0, 0, 15, 0.0, -1, -1);
+    QVERIFY(std::fabs(c.x - (-0.5)) < 1e-9);
+    QVERIFY(std::fabs(c.y - (-0.25)) < 1e-9);
+
+    // Zero exato não deve produzir -0.0
+    c.setGMS(0, 0, 0.0, 0, 0, 0.0, -1, -1);
+    QVERIFY(c.x == 0.0 && !std::signbit(c.x));
+    QVERIFY(c.y == 0.0 && !std::signbit(c.y));
 }
 
 void TestGeo::coord_haversine_zero()
@@ -116,6 +127,47 @@ void TestGeo::coord_haversine_symmetry()
     QVERIFY(std::fabs((a - b) - (b - a)) < 1e-9);
 }
 
+void TestGeo::coord_isValid_cases()
+{
+    const double qnan = std::numeric_limits<double>::quiet_NaN();
+    const double inf  = std::numeric_limits<double>::infinity();
+
+    QVERIFY(Coordinate(0.0, 0.0).isValid());
+    QVERIFY(Coordinate(-90.0, -180.0).isValid());
+    QVERIFY(Coordinate(90.0, 180.0).isValid());
+    QVERIFY(Coordinate(-23.550520, -46.633308).isValid());
+
+    QVERIFY(!Coordinate(90.1, 0.0).isValid());
+    QVERIFY(!Coordinate(-90.1, 0.0).isValid());
+    QVERIFY(!Coordinate(0.0, 180.1).isValid());
+    QVERIFY(!Coordinate(0.0, -180.1).isValid());
+    QVERIFY(!Coordinate(qnan, 0.0).isValid());
+    QVERIFY(!Coordinate(0.0, inf).isValid());
+}
+
+void TestGeo::coord_haversine_antipodalAndInvalid()
+{
+    const double qnan = std::numeric_limits<double>::quiet_NaN();
+    const double halfCirc = M_PI * earth_radius;
+
+    Coordinate a(0.0, 0.0);
+    Coordinate b(0.0, 180.0);
+    double d1 = a - b;
+    QVERIFY(std::isfinite(d1));
+    QVERIFY(std::fabs(d1 - halfCirc) < 1e-6);
+
+    Coordinate northPole(90.0, 0.0);
+    Coordinate southPole(-90.0, 0.0);
+    double d2 = northPole - southPole;
+    QVERIFY(std::isfinite(d2));
+    QVERIFY(std::fabs(d2 - halfCirc) < 1e-6);
+
+    Coordinate invalidLat(95.0, 0.0);
+    Coordinate nanCoord(qnan, -46.6);
+    QVERIFY(std::isnan(a - invalidLat));
+    QVERIFY(std::isnan(nanCoord - a));
+}
+
 void TestGeo::coord_streamOperator()
 {
     Coordinate sp(-23.550520, -46.633308);
@@ -143,6 +195,25 @@ void TestGeo::beam_sourceConstructor()
     QCOMPARE(b.source, &src);
     QCOMPARE(*b.name, std::string("EST-01"));
     QVERIFY(b.scope == nullptr);
+}
+
+void TestGeo::beam_initialState_isDegenerate()
+{
+    Beam bDefault;
+    QCOMPARE(bDefault.a, 0.0);
+    QCOMPARE(bDefault.b, 0.0);
+    QCOMPARE(bDefault.c, 0.0);
+    QCOMPARE(bDefault.daz, 0.0);
+    QVERIFY(!bDefault.isValid());
+    delete bDefault.source;
+
+    Coordinate src(-23.5, -46.6);
+    Beam bSrc(src);
+    QCOMPARE(bSrc.a, 0.0);
+    QCOMPARE(bSrc.b, 0.0);
+    QCOMPARE(bSrc.c, 0.0);
+    QCOMPARE(bSrc.daz, 0.0);
+    QVERIFY(!bSrc.isValid());
 }
 
 void TestGeo::beam_proj_cardinalDirections_data()
@@ -194,6 +265,88 @@ void TestGeo::beam_proj_distanceMatchesHaversine()
     delete b.scope;
 }
 
+void TestGeo::beam_proj_zeroDistance_degenerateAndKeepsAzimute()
+{
+    Coordinate src(-23.550520, -46.633308);
+    Beam b(src);
+    b.daz = 137.5;
+    b.proj(0.0);
+
+    QVERIFY(b.scope != nullptr);
+    QCOMPARE(b.scope->x, src.x);
+    QCOMPARE(b.scope->y, src.y);
+    QCOMPARE(b.a, 0.0);
+    QCOMPARE(b.b, 0.0);
+    QCOMPARE(b.c, 0.0);
+    QVERIFY(!b.isValid());
+    QCOMPARE(b.azimute(), 137.5);
+
+    delete b.scope;
+}
+
+void TestGeo::beam_proj_invalidInputs_zeroesLine()
+{
+    const double qnan = std::numeric_limits<double>::quiet_NaN();
+    const double inf  = std::numeric_limits<double>::infinity();
+
+    Coordinate src(-23.550520, -46.633308);
+    Beam b(src);
+    b.daz = 45.0;
+
+    // km negativo
+    b.proj(-5.0);
+    QVERIFY(b.scope == nullptr);
+    QCOMPARE(b.a, 0.0);
+    QCOMPARE(b.b, 0.0);
+    QCOMPARE(b.c, 0.0);
+    QVERIFY(!b.isValid());
+
+    // km NaN
+    b.proj(qnan);
+    QVERIFY(b.scope == nullptr);
+    QVERIFY(!b.isValid());
+
+    // daz Inf
+    b.daz = inf;
+    b.proj(10.0);
+    QVERIFY(b.scope == nullptr);
+    QVERIFY(!b.isValid());
+
+    // source inválida
+    Coordinate badSrc(95.0, 0.0);
+    Beam bBad(badSrc);
+    bBad.daz = 45.0;
+    bBad.proj(10.0);
+    QVERIFY(bBad.scope == nullptr);
+    QVERIFY(!bBad.isValid());
+
+    // source nula
+    Beam bNull(src);
+    bNull.daz = 75.0;
+    bNull.source = nullptr;
+    bNull.proj(10.0);
+    QVERIFY(bNull.scope == nullptr);
+    QCOMPARE(bNull.a, 0.0);
+    QCOMPARE(bNull.b, 0.0);
+    QCOMPARE(bNull.c, 0.0);
+    QVERIFY(!bNull.isValid());
+    QCOMPARE(bNull.azimute(), 75.0);
+}
+
+void TestGeo::beam_proj_crossAntimeridian_staysValid()
+{
+    Coordinate src(0.0, 179.0);
+    Beam b(src);
+    b.daz = 90.0;
+    b.proj(300.0);
+
+    QVERIFY(b.scope != nullptr);
+    QVERIFY(b.scope->isValid());
+    QVERIFY(b.scope->y < 0.0); // Cruzou 180° para o hemisfério oeste
+    QVERIFY(b.isValid());
+    delete b.scope;
+}
+
 void TestGeo::beam_azimute_withoutScope()
 {
     Coordinate src(-23.5, -46.6);
@@ -227,6 +380,7 @@ void TestGeo::beam_proj_eastWestOnEquator_checkStraight()
     b.daz = 90.0;
     b.proj(10.0);
 
+    QVERIFY(b.isValid());
     QVERIFY(std::isfinite(b.a));
     QVERIFY(std::isfinite(b.b));
     QVERIFY(std::isfinite(b.c));
