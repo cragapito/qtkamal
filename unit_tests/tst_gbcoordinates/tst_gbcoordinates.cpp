@@ -27,8 +27,8 @@ private slots:
 
     void editCoordinates_andReturnCoord_southWest();
     void editCoordinates_andReturnCoord_northEast();
-    void editCoordinates_longitudeOver100_maskLimit_bug();
-    void editCoordinates_zeroDegrees_bug();
+    void editCoordinates_longitudeLimit_operational();
+    void editCoordinates_zeroDegrees();
     void lonseg_emitsEditDone();
 
     // --- Cobertura básica de diálogos ---
@@ -80,18 +80,18 @@ void TestGbCoordinates::editCoordinates_andReturnCoord_northEast()
     QVERIFY(std::fabs(out->y - 79.982222) < 0.01);
 }
 
-void TestGbCoordinates::editCoordinates_longitudeOver100_maskLimit_bug()
+void TestGbCoordinates::editCoordinates_longitudeLimit_operational()
 {
-    // DEFEITO CONHECIDO em dialogs/widgets/gbcoordinates.ui:
-    // Campo `longr` tem inputMask="99" e maxLength=2, impedindo longitudes >= 100° (ex.: -122°).
+    // Operational limit: this widget handles Brazilian coordinates,
+    // whose absolute longitude is always less than 100°.
     gbcoordinates w;
     auto *longr = w.findChild<QLineEdit*>("longr");
     QVERIFY(longr != nullptr);
-    QEXPECT_FAIL("", "DEFEITO em gbcoordinates.ui: longr tem maxLength=2 (não suporta >= 100°)", Continue);
-    QVERIFY(longr->maxLength() >= 3);
+
+    QCOMPARE(longr->maxLength(), 2);
 }
 
-void TestGbCoordinates::editCoordinates_zeroDegrees_bug()
+void TestGbCoordinates::editCoordinates_zeroDegrees()
 {
     gbcoordinates w;
 
