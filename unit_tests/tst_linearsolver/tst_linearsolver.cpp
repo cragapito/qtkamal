@@ -1,9 +1,18 @@
 #include <QtTest/QtTest>
 #include <cmath>
+#include <limits>
+#include <stdexcept>
 #include <vector>
 
 #include "src/Calc/LinearSolver.h"
 #include "src/Geo/Beam.h"
+
+namespace {
+class StraightProbe : public Straight {
+public:
+    StraightProbe(double a, double b, double c) : Straight(a, b, c) {}
+};
+}
 
 class TestLinearSolver : public QObject
 {
@@ -16,7 +25,12 @@ private slots:
     void solve_threeLinesOverdeterminedWithNoise();
     void solve_twoBeamsIntersecting();
     void getters_returnFormattedStrings();
-    void solve_insufficientData_note();
+    void getters_beforeSolve_safe();
+    void solve_insufficientData_throws();
+    void solve_filtersDegenerateAndInvalidLines();
+    void solve_parallelLines_throws_data();
+    void solve_parallelLines_throws();
+    void solve_unnormalizedScaleInvariant();
 
     // Template para dados reais
     void template_realTriangulation();
@@ -138,13 +152,125 @@ void TestLinearSolver::getters_returnFormattedStrings()
     delete res;
 }
 
-void TestLinearSolver::solve_insufficientData_note()
+void TestLinearSolver::getters_beforeSolve_safe()
 {
-    // DEFEITO CONHECIDO em src/Calc/LinearSolver.cpp:7-8 e 77-82:
-    // Se v.size() < 2, `sto`, `m`, `b`, `m_res`, `res` ficam NÃO INICIALIZADOS,
-    // causando comportamento indefinido / segfault em solve() e no destrutor (~LinearSolver).
-    // Também se solve() NÃO for chamado, `m_res` não é inicializado e gsl_vector_free(m_res) falha.
-    QSKIP("Evita segfault: LinearSolver(v) com v.size()<2 deixa ponteiros GSL não inicializados");
+    Straight s1(Point(0.0, 0.0), 30.0);
+    Straight s2(Point(1.0, 2.0), 120.0);
+    std::vector<Straight*> v = { &s1, &s2 };
+
+    LinearSolver ls(v);
+    QString residual = QString::fromStdString(ls.getResidual());
+    QVERIFY(residual.contains("Residual"));
+}
+
+void TestLinearSolver::solve_insufficientData_throws()
+{
+    Point p(2.0, 3.0);
+    Straight valid1(p, 0.0);
+    Straight degenerate1(p, p);
+    Straight degenerate2(Point(0.0, 0.0), Point(0.0, 0.0));
+    Straight nanLine(Point(std::numeric_limits<double>::quiet_NaN(), 0.0), 45.0);
+
+    std::vector<Straight*> empty;
+    QVERIFY_EXCEPTION_THROWN((void)LinearSolver(empty), std::invalid_argument);
+
+    std::vector<Straight*> oneValid = { &valid1 };
+    QVERIFY_EXCEPTION_THROWN((void)LinearSolver(oneValid), std::invalid_argument);
+
+    std::vector<Straight*> twoDegenerate = { &degenerate1, &degenerate2 };
+    QVERIFY_EXCEPTION_THROWN((void)LinearSolver(twoDegenerate), std::invalid_argument);
+
+    std::vector<Straight*> oneValidOneDegenerate = { &valid1, &degenerate1 };
+    QVERIFY_EXCEPTION_THROWN((void)LinearSolver(oneValidOneDegenerate), std::invalid_argument);
+
+    std::vector<Straight*> oneValidOneNan = { &valid1, &nanLine };
+    QVERIFY_EXCEPTION_THROWN((void)LinearSolver(oneValidOneNan), std::invalid_argument);
+
+    std::vector<Straight*> oneValidOneNull = { &valid1, nullptr };
+    QVERIFY_EXCEPTION_THROWN((void)LinearSolver(oneValidOneNull), std::invalid_argument);
+}
+
+void TestLinearSolver::solve_filtersDegenerateAndInvalidLines()
+{
+    Straight s1(Point(0.0, 3.0), 0.0);   // y = 3
+    Straight s2(Point(2.0, 0.0), 90.0);  // x = 2
+    Straight degenerate(Point(5.0, 5.0), Point(5.0, 5.0));
+    Straight nanLine(Point(std::numeric_limits<double>::quiet_NaN(), 1.0), 30.0);
+    StraightProbe inconsistentDeg(0.0, 0.0, 7.0);
+
+    std::vector<Straight*> v = { nullptr, &degenerate, &s1, &nanLine, &inconsistentDeg, &s2 };
+    LinearSolver ls(v);
+
+    // Somente as 2 retas válidas devem permanecer no sistema
+    QString ind = QString::fromStdString(ls.getIndependentes());
+    QVERIFY(ind.contains("3"));
+    QVERIFY(ind.contains("2"));
+
+    Point *res = ls.solve();
+    QVERIFY(res != nullptr);
+    QVERIFY2(std::fabs(res->x - 2.0) < 1e-6, qPrintable(QString::number(res->x)));
+    QVERIFY2(std::fabs(res->y - 3.0) < 1e-6, qPrintable(QString::number(res->y)));
+    delete res;
+}
+
+void TestLinearSolver::solve_parallelLines_throws_data()
+{
+    QTest::addColumn<double>("x1");
+    QTest::addColumn<double>("y1");
+    QTest::addColumn<double>("a1");
+    QTest::addColumn<double>("x2");
+    QTest::addColumn<double>("y2");
+    QTest::addColumn<double>("a2");
+    QTest::addColumn<bool>("addThirdParallel");
+    QTest::addColumn<bool>("addDegenerate");
+
+    QTest::newRow("horizontal_parallel")     << 0.0 << 1.0 <<  0.0 << 0.0 << 3.0 <<   0.0 << false << false;
+    QTest::newRow("vertical_parallel")       << 2.0 << 0.0 << 90.0 << 5.0 << 0.0 <<  90.0 << false << false;
+    QTest::newRow("diagonal_parallel")       << 0.0 << 0.0 << 45.0 << 0.0 << 2.0 <<  45.0 << false << false;
+    QTest::newRow("antiparallel_0_180")      << 0.0 << 1.0 <<  0.0 << 0.0 << 3.0 << 180.0 << false << false;
+    QTest::newRow("coincident")              << 1.0 << 1.0 << 30.0 << 1.0 << 1.0 <<  30.0 << false << false;
+    QTest::newRow("three_parallel")          << 0.0 << 0.0 << 60.0 << 1.0 << 0.0 <<  60.0 << true  << false;
+    QTest::newRow("parallel_with_degenerate")<< 0.0 << 1.0 <<  0.0 << 0.0 << 4.0 <<   0.0 << false << true;
+    QTest::newRow("nearly_parallel_1e-8deg") << 0.0 << 0.0 << 45.0 << 0.0 << 1.0 <<  45.0 + 1e-8 << false << false;
+}
+
+void TestLinearSolver::solve_parallelLines_throws()
+{
+    QFETCH(double, x1);
+    QFETCH(double, y1);
+    QFETCH(double, a1);
+    QFETCH(double, x2);
+    QFETCH(double, y2);
+    QFETCH(double, a2);
+    QFETCH(bool, addThirdParallel);
+    QFETCH(bool, addDegenerate);
+
+    Straight s1(Point(x1, y1), a1);
+    Straight s2(Point(x2, y2), a2);
+    Straight s3(Point(2.0, -1.0), a1);
+    Straight deg(Point(3.0, 3.0), Point(3.0, 3.0));
+
+    std::vector<Straight*> v = { &s1, &s2 };
+    if (addThirdParallel) v.push_back(&s3);
+    if (addDegenerate) v.push_back(&deg);
+
+    LinearSolver ls(v);
+    QVERIFY_EXCEPTION_THROWN(ls.solve(), std::invalid_argument);
+}
+
+void TestLinearSolver::solve_unnormalizedScaleInvariant()
+{
+    // x = 2 e y = 3 com escalas diferindo em 20 ordens de grandeza
+    StraightProbe s1(1e10, 0.0, -2e10);
+    StraightProbe s2(0.0, 1e-10, -3e-10);
+    std::vector<Straight*> v = { &s1, &s2 };
+
+    LinearSolver ls(v);
+    Point *res = ls.solve();
+    QVERIFY(res != nullptr);
+    QVERIFY2(std::fabs(res->x - 2.0) < 1e-6, qPrintable(QString::number(res->x)));
+    QVERIFY2(std::fabs(res->y - 3.0) < 1e-6, qPrintable(QString::number(res->y)));
+    delete res;
 }
 
 void TestLinearSolver::template_realTriangulation()

@@ -93,14 +93,21 @@ void TestGbCoordinates::editCoordinates_longitudeOver100_maskLimit_bug()
 
 void TestGbCoordinates::editCoordinates_zeroDegrees_bug()
 {
-    // Propaga o defeito de Coordinate::setGMS() quando lat_gr == 0 / lon_gr == 0
     gbcoordinates w;
-    Coordinate c(0.5, 0.25);
-    w.EditCoordinates(&c);
-    Coordinate *out = w.returnCoord();
 
-    QEXPECT_FAIL("", "DEFEITO em Coordinate::setGMS: +0.5° volta como -0.5°", Continue);
-    QVERIFY(std::fabs(out->x - 0.5) < 0.01);
+    // 0° 30' N, 0° 15' E
+    Coordinate cNE(0.5, 0.25);
+    w.EditCoordinates(&cNE);
+    Coordinate *outNE = w.returnCoord();
+    QVERIFY(std::fabs(outNE->x - 0.5) < 0.01);
+    QVERIFY(std::fabs(outNE->y - 0.25) < 0.01);
+
+    // 0° 30' S, 0° 15' W
+    Coordinate cSW(-0.5, -0.25);
+    w.EditCoordinates(&cSW);
+    Coordinate *outSW = w.returnCoord();
+    QVERIFY(std::fabs(outSW->x - (-0.5)) < 0.01);
+    QVERIFY(std::fabs(outSW->y - (-0.25)) < 0.01);
 }
 
 void TestGbCoordinates::lonseg_emitsEditDone()

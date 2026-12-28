@@ -1,11 +1,14 @@
 #include <QtTest/QtTest>
 #include <QAction>
+#include <QApplication>
 #include <QDir>
 #include <QDragEnterEvent>
 #include <QDropEvent>
 #include <QFile>
+#include <QMessageBox>
 #include <QMimeData>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <QUrl>
 
 #include "kamaltree.h"
@@ -48,6 +51,7 @@ private slots:
     void checkTargetFunction_disablesTrTargetWithParallelBeams();
     void actionToCircle_convertsAllPoints();
     void actionTrTarget_computesIntersectionPoint();
+    void actionTrTarget_invalidBeams_showsWarningAndRestoresCursor();
 };
 
 void TestQtKamal::initTestCase()
@@ -211,6 +215,50 @@ void TestQtKamal::actionTrTarget_computesIntersectionPoint()
     auto *est = dynamic_cast<qtpointitem*>(tree->groupPoints->child(beforePoints));
     QVERIFY(est != nullptr);
     QCOMPARE(est->text(0), QString("Localização Estimada"));
+}
+
+void TestQtKamal::actionTrTarget_invalidBeams_showsWarningAndRestoresCursor()
+{
+    qtkamal w;
+    QString path = copyFixture("sample_minimal.kml", "tr_target_invalid.kml");
+    w.args({path});
+    auto *tree = w.findChild<kamalTree*>("treeWidget");
+    int beforePoints = tree->groupPoints->childCount();
+
+    // Dois feixes com mesma latitude e mesmo azimute -> retas exatamente paralelas em (lat, lon)
+    for (int i = 0; i < 2; ++i) {
+        auto *bi = new qtbeamitem();
+        bi->beamType = qtbeamitem::MAN;
+        bi->alcance = 10.0;
+        bi->bm->source->x = -23.5;
+        bi->bm->source->y = -46.6 - i * 0.01;
+        bi->bm->daz = 45.0;
+        bi->bm->proj(10.0);
+        tree->groupBeans->addChild(bi);
+        w.vbeans->append(bi);
+    }
+
+    bool warningShown = false;
+    QString warningTitle;
+    QString warningText;
+    QTimer::singleShot(0, [&]() {
+        if (auto *msg = qobject_cast<QMessageBox*>(QApplication::activeModalWidget())) {
+            warningShown = true;
+            warningTitle = msg->windowTitle();
+            warningText = msg->text();
+            msg->close();
+        }
+    });
+
+    auto *trTarget = w.findChild<QAction*>("actionTrTarget");
+    trTarget->setEnabled(true);
+    trTarget->trigger();
+
+    QVERIFY(warningShown);
+    QCOMPARE(warningTitle, QString("Triangulação indisponível"));
+    QVERIFY(warningText.contains("paralelas", Qt::CaseInsensitive));
+    QVERIFY(QApplication::overrideCursor() == nullptr);
+    QCOMPARE(tree->groupPoints->childCount(), beforePoints);
 }
 
 QTEST_MAIN(TestQtKamal)

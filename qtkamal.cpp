@@ -10,6 +10,7 @@
 #include <QUrl>
 #include <QDropEvent>
 #include <QApplication>
+#include <stdexcept>
 
 // NOTE: Implementar histórico de reversão (Ctrl-Z) (?)
 qtkamal::qtkamal(QWidget *parent) : QMainWindow(parent), ui(new Ui::qtkamal) {
@@ -274,26 +275,33 @@ void qtkamal::on_actionTrTarget_triggered() {
 
   ui->actionTrTarget->setEnabled(false);
 
-  vector<Straight *> *vs = new vector<Straight *>();
+  std::vector<Straight *> vs;
+  vs.reserve(vbeans->size());
 
   for (int i = 0; i < vbeans->size(); i++) {
-    qtbeamitem *bo = vbeans->at(i);
-    qtbeamitem *b = bo; // Deep copy
-    vs->push_back(dynamic_cast<Straight *>(b->bm));
+    qtbeamitem *b = vbeans->at(i);
+    vs.push_back(dynamic_cast<Straight *>(b->bm));
   }
 
-  LinearSolver *ls = new LinearSolver(*vs);
+  Point *c = nullptr;
+  try {
+    LinearSolver ls(vs);
+
+    std::cout << "Calculando cruzamento de " << vbeans->size() << " retas."
+              << std::endl;
+    c = ls.solve();
+
+    std::cout << "Localização estimada em " << (Coordinate *)c << std::endl;
+    std::cout << ls.getResidual() << std::endl;
+  } catch (const std::invalid_argument &e) {
+    delete c;
+    QApplication::restoreOverrideCursor();
+    QMessageBox::warning(this, "Triangulação indisponível",
+                         QString::fromUtf8(e.what()));
+    return;
+  }
+
   qtpointitem *pi = new qtpointitem();
-
-  std::cout << "Calculando cruzamento de " << vbeans->size() << " retas."
-            << std::endl;
-  Point *c = ls->solve();
-
-  std::cout << "Localização estimada em " << (Coordinate *)c << std::endl;
-
-  std::cout << ls->getResidual() << std::endl;
-  ;
-
   pi->pc->x = c->x;
   pi->pc->y = c->y;
 
@@ -321,8 +329,6 @@ void qtkamal::on_actionTrTarget_triggered() {
   ui->treeWidget->map->update(pi);
 
   delete c;
-  delete ls;
-  delete vs;
   QApplication::restoreOverrideCursor();
 }
 
