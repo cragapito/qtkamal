@@ -150,7 +150,7 @@ private slots:
 
     // --- clearOldHandler ---
     void clearOldHandler_safeWhenNoDisabledItems();
-    void clearOldHandler_withDisabledItems_segfaultNote();
+    void clearOldHandler_removesDisabledItemsOnly();
 
     // --- Templates para dados reais ---
     void template_beamConversionsWorkflow();
@@ -435,12 +435,21 @@ void TestKamalTree::clearOldHandler_safeWhenNoDisabledItems()
     QCOMPARE(env.tree->groupPoints->childCount(), before);
 }
 
-void TestKamalTree::clearOldHandler_withDisabledItems_segfaultNote()
+void TestKamalTree::clearOldHandler_removesDisabledItemsOnly()
 {
-    // DEFEITO CRÍTICO em kamaltree.cpp:184-194:
-    // Dois QTreeWidgetItemIterator aninhados fazem `delete *child` durante a iteração,
-    // invalidando ambos os iteradores (Use-After-Free / Segfault).
-    QSKIP("Evita segfault: kamalTree::clearOldHandler() deleta itens durante QTreeWidgetItemIterator");
+    TreeEnv env;
+
+    auto *disabledPoint = env.addPoint("Obsoleto", -23.55, -46.63);
+    disabledPoint->setDisabled(true);
+
+    auto *activePoint = env.addPoint("Ativo", -22.90, -43.17);
+    int before = env.tree->groupPoints->childCount();
+
+    env.tree->clearOldHandler();
+
+    QCOMPARE(env.tree->groupPoints->childCount(), before - 1);
+    QCOMPARE(activePoint->isDisabled(), false);
+    QCOMPARE(activePoint->parent(), env.tree->groupPoints);
 }
 
 void TestKamalTree::template_beamConversionsWorkflow()

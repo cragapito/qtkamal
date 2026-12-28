@@ -259,6 +259,9 @@ void TestKml::readfile_minimalSample_parsesSinglePoint()
     QCOMPARE(env.tree->groupPoints->childCount(), 1);
     auto *p0 = dynamic_cast<qtpointitem*>(env.tree->groupPoints->child(0));
     QVERIFY(p0 != nullptr);
+    QCOMPARE(p0->text(0), QString("Single Point"));
+    QVERIFY(std::fabs(p0->pc->x - (-23.5)) < 1e-6);
+    QVERIFY(std::fabs(p0->pc->y - (-46.6)) < 1e-6);
     QCOMPARE(p0->style, QString("sn_place"));
 }
 

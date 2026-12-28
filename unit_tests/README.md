@@ -42,4 +42,4 @@ Os binários e arquivos temporários ficam isolados em `unit_tests/build/` (ou `
 ## `QEXPECT_FAIL` e `QSKIP`
 
 - Defeitos reais que não derrubam o processo estão marcados com **`QEXPECT_FAIL`**: o `QTest` registra `XFAIL` (confirmando que o defeito existe hoje) e avisará `XPASS` quando for corrigido.
-- Defeitos que causam **crash/segfault ou loop infinito** (ex.: `kamalTree::clearOldHandler()` com itens desabilitados, `LinearSolver` com `< 2` retas, `qtcircleitem::calc()` com `points == 0`) estão isolados com **`QSKIP`** e comentário explicativo para não abortar o restante da suíte.
+- Casos previamente associados a crash/segfault ou loop infinito são mantidos apenas quando não podem ser validados com segurança. Os fluxos corrigidos, como `clearOldHandler()` com itens desabilitados, possuem testes `PASS` normais.
