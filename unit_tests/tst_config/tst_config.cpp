@@ -21,7 +21,7 @@ private slots:
     void defaults_whenNoIniFile();
     void saveAndReload_persistsValues();
     void reset_removesIniFile();
-    void reset_inMemoryFields_bug();
+    void reset_inMemoryFields();
 };
 
 void TestConfig::initTestCase()
@@ -93,17 +93,20 @@ void TestConfig::reset_removesIniFile()
     QCOMPARE(after.circ_points, 100.0);
 }
 
-void TestConfig::reset_inMemoryFields_bug()
+void TestConfig::reset_inMemoryFields()
 {
-    // DEFEITO CONHECIDO / comportamento em utils/config.cpp:56-60:
-    // reset() apaga o qtkamal.ini, mas NÃO redefine os atributos em memória do objeto atual.
     config c;
     c.beam_reach = 42.0;
     c.save();
     c.reset();
 
-    QEXPECT_FAIL("", "config::reset() limpa o INI, mas não reseta atributos em memória", Continue);
-    QCOMPARE(c.beam_reach, 5.0);
+    QCOMPARE(c.beam_reach,   5.0);
+    QCOMPARE(c.beam_azimuth, 0.0);
+    QCOMPARE(c.circ_radius,  0.3);
+    QCOMPARE(c.circ_points,  100.0);
+    QCOMPARE(c.circ_opening, 10.0);
+    QCOMPARE(c.gattack,      10.0);
+    QCOMPARE(c.gproj,        10.0);
 }
 
 QTEST_APPLESS_MAIN(TestConfig)
