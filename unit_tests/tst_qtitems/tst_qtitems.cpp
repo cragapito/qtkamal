@@ -21,7 +21,7 @@ private slots:
     void circleItem_setText_syncsCenterName();
     void circleItem_calc_fullCircle();
     void circleItem_calc_sector();
-    void circleItem_calc_zeroPoints_note();
+    void circleItem_calc_invalidPoints();
 
     void template_realCircleData();
 };
@@ -139,11 +139,24 @@ void TestQtItems::circleItem_calc_sector()
     QVERIFY(coords.first().startsWith("-46.633308,-23.55052,0"));
 }
 
-void TestQtItems::circleItem_calc_zeroPoints_note()
+void TestQtItems::circleItem_calc_invalidPoints()
 {
-    // DEFEITO CONHECIDO em utils/qtcircleitem.cpp:39 e 53:
-    // points == 0 causa divisão por zero (360.0 / 0.0 = inf -> loop infinito/NaN).
-    QSKIP("Evita loop infinito: qtcircleitem::calc() não valida points <= 0");
+    qtcircleitem ci;
+    ci.center->x = -23.550520;
+    ci.center->y = -46.633308;
+    ci.radius = 2.0;
+    ci.azimute = 0.0;
+    ci.abertura = 360.0;
+
+    ci.tipoSelect = 0;
+    ci.points = 0.0;
+    ci.calc();
+    QVERIFY(ci.perimeter.isEmpty());
+
+    ci.tipoSelect = 1;
+    ci.points = -1.0;
+    ci.calc();
+    QVERIFY(ci.perimeter.isEmpty());
 }
 
 void TestQtItems::template_realCircleData()
