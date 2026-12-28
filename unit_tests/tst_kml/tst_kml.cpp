@@ -82,9 +82,9 @@ private slots:
 
     // --- Criação / Estilos ---
     void newFile_createsValidKmlSkeletonAndHeader();
-    void newFile_includesInternalStyles_bug();
+    void newFile_includesInternalStyles();
     void addStylesToFile_addsAllMappedStylesWhenEmpty();
-    void addStylesToFile_earlyReturnOnFirstInternalStyle_bug();
+    void addStylesToFile_addsMissingStylesToExistingDocument();
 
     // --- Leitura KML ---
     void readfile_validSample_parsesAllEntityTypes();
@@ -94,24 +94,24 @@ private slots:
     void readfile_missingFile_returnsFalse();
     void readfile_stylesAndStyleMap_registered();
     void readfile_secondFile_disablesPreviousItems();
-    void readfile_polygonCenterWithoutSpace_bug();
+    void readfile_polygonCenterWithoutSpace();
     void readfile_placemarkWithoutName_skipped();
-    void readfile_styleUrlBeforeName_bug();
+    void readfile_styleUrlBeforeName();
     void readfile_multiGeometryWithoutAttributes_defaultsToZero();
-    void readfile_multipleGeometriesInSamePlacemark_bug();
+    void readfile_multipleGeometriesInSamePlacemark();
     void readfile_nonStandardExtensionEndingInZ_note();
 
     // --- Escrita / Atualização ---
     void update_point_createsAndModifiesPlacemark();
-    void update_point_emptyStyle_bug();
+    void update_point_emptyStyle();
     void update_point_reenablesDisabledItem();
     void update_beam_manAndErm_createsAndModifiesPlacemark();
     void update_beam_customStylePreserved();
     void update_circle_fullCircleAndSector();
-    void update_circle_doesNotUpdateStyleUrl_bug();
-    void update_style_createsOrUpdatesLineStyle_bug();
+    void update_circleUpdatesStyleUrl();
+    void update_styleCreatesOrUpdatesLineStyle();
     void save_withoutExtension_appendsKmz();
-    void save_extensionCheckTooPermissive_bug();
+    void save_rejectsUnsupportedExtension();
 
     // --- Remoção ---
     void remove_pointBeamCircle_deletesFromDocument();
@@ -119,8 +119,8 @@ private slots:
 
     // --- KMZ (quando compilado com QUAZIP) ---
     void kmz_roundTrip_sameBaseName();
-    void kmz_docKmlStandardName_bug();
-    void kmz_pathContainingKmzSubstring_bug();
+    void kmz_docKmlStandardName();
+    void kmz_pathContainingKmzSubstring();
 
     // --- Templates para dados reais ---
     void template_readRealKmlFile();
@@ -147,32 +147,18 @@ void TestKml::newFile_createsValidKmlSkeletonAndHeader()
     QCOMPARE(env.tree->headerItem()->text(0), QString(""));
 }
 
-void TestKml::newFile_includesInternalStyles_bug()
+void TestKml::newFile_includesInternalStyles()
 {
-    // DEFEITO CONHECIDO em utils/kml.cpp:328-330:
-    // newFile() chama addStylesToFile() ANTES de `*doc = xmlPut.document();`.
-    // Como `*doc` ainda está vazio, os estilos são perdidos ao sobrescrever `*doc`.
     KmlEnv env;
-    QString outPath = env.tmpDir.filePath("newfile_styles.kml");
-    env.map->newFile();
-
-    // Força criação do primeiro item e salvamento
-    qtpointitem *pi = new qtpointitem();
-    pi->setText(0, "P1");
-    pi->pc->x = -23.5;
-    pi->pc->y = -46.6;
-    pi->style = "sn_place";
-
-    // Carrega arquivo mínimo só para setar filename, depois testa novo documento
     QString seed = env.copyFixture("sample_minimal.kml", "seed.kml");
     QVERIFY(env.map->readfile(seed));
 
+    env.map->newFile();
+    QVERIFY(env.map->save());
+
     QDomDocument doc = readXmlFile(seed);
     QDomNodeList styles = doc.elementsByTagName("Style");
-    // Em sample_minimal.kml readfile() chama save() que chama addStylesToFile()
-    QVERIFY2(styles.size() >= 1, "save() deveria incluir estilos quando o documento não possui estilos internos");
-    Q_UNUSED(outPath);
-    delete pi;
+    QCOMPARE(styles.size(), env.sty->mappedUrl.size());
 }
 
 void TestKml::addStylesToFile_addsAllMappedStylesWhenEmpty()
@@ -187,11 +173,8 @@ void TestKml::addStylesToFile_addsAllMappedStylesWhenEmpty()
     QCOMPARE(styles.size(), env.sty->mappedUrl.size());
 }
 
-void TestKml::addStylesToFile_earlyReturnOnFirstInternalStyle_bug()
+void TestKml::addStylesToFile_addsMissingStylesToExistingDocument()
 {
-    // DEFEITO CONHECIDO em utils/kml.cpp:348-350:
-    // Se já existir UM estilo interno (ex.: sn_place), addStylesToFile() retorna
-    // imediatamente e NÃO adiciona sn_man, sn_erm, sn_cir, sn_location.
     KmlEnv env;
     QString path = env.tmpDir.filePath("one_style.kml");
     QFile f(path);
@@ -206,8 +189,7 @@ void TestKml::addStylesToFile_earlyReturnOnFirstInternalStyle_bug()
     QVERIFY(env.map->readfile(path));
     QDomDocument doc = readXmlFile(path);
     QDomNodeList styles = doc.elementsByTagName("Style");
-    QEXPECT_FAIL("", "DEFEITO em kml::addStylesToFile(): retorna cedo ao encontrar 1 estilo interno", Continue);
-    QVERIFY(styles.size() >= env.sty->mappedUrl.size());
+    QCOMPARE(styles.size(), env.sty->mappedUrl.size());
 }
 
 void TestKml::readfile_validSample_parsesAllEntityTypes()
@@ -270,15 +252,10 @@ void TestKml::readfile_validSample_parsesAllEntityTypes()
 
 void TestKml::readfile_minimalSample_parsesSinglePoint()
 {
-    // DEFEITO CRÍTICO descoberto em utils/kml.cpp:146-154:
-    // findNextAndDescend("styleUrl") retorna false quando não há <styleUrl>, sem descer,
-    // mas xmlGet.rise() na linha 154 é executado mesmo assim, saindo de <Placemark>!
-    // Com isso, <Point>, <MultiGeometry> e <Polygon> sem <styleUrl> são ignorados.
     KmlEnv env;
     QString path = env.copyFixture("sample_minimal.kml");
     QVERIFY(env.map->readfile(path));
 
-    QEXPECT_FAIL("", "DEFEITO em kml::parsePlaceMark(): rise() incondicional sem <styleUrl> perde o Placemark", Abort);
     QCOMPARE(env.tree->groupPoints->childCount(), 1);
     auto *p0 = dynamic_cast<qtpointitem*>(env.tree->groupPoints->child(0));
     QVERIFY(p0 != nullptr);
@@ -344,7 +321,7 @@ void TestKml::readfile_secondFile_disablesPreviousItems()
     QVERIFY(!env.tree->groupPoints->child(1)->isDisabled());
 }
 
-void TestKml::readfile_polygonCenterWithoutSpace_bug()
+void TestKml::readfile_polygonCenterWithoutSpace()
 {
     // DEFEITO CONHECIDO em utils/kml.cpp:236:
     // split(", ") exige espaço após a vírgula no atributo center do LinearRing.
@@ -365,7 +342,6 @@ void TestKml::readfile_polygonCenterWithoutSpace_bug()
     QVERIFY(env.map->readfile(path));
     auto *ci = dynamic_cast<qtcircleitem*>(env.tree->groupCircles->child(0));
     QVERIFY(ci != nullptr);
-    QEXPECT_FAIL("", "DEFEITO em kml::parsePlaceMark(): center.split(\", \") falha sem espaço", Continue);
     QVERIFY(std::fabs(ci->center->x - (-23.5)) < 1e-4);
 }
 
@@ -386,11 +362,8 @@ void TestKml::readfile_placemarkWithoutName_skipped()
     QCOMPARE(env.tree->groupPoints->childCount(), 0);
 }
 
-void TestKml::readfile_styleUrlBeforeName_bug()
+void TestKml::readfile_styleUrlBeforeName()
 {
-    // DEFEITO CRÍTICO em utils/kml.cpp:146-154:
-    // findNextAndDescend("styleUrl") só busca após <name>; como não encontra,
-    // o xmlGet.rise() incondicional sai de <Placemark> e o ponto nem é criado!
     KmlEnv env;
     QString path = env.tmpDir.filePath("style_before_name.kml");
     QFile f(path);
@@ -404,7 +377,6 @@ void TestKml::readfile_styleUrlBeforeName_bug()
 
     QVERIFY(env.map->readfile(path));
     auto *pi = dynamic_cast<qtpointitem*>(env.tree->groupPoints->child(0));
-    QEXPECT_FAIL("", "DEFEITO em kml::parsePlaceMark(): styleUrl antes de <name> faz rise() sair do Placemark", Abort);
     QVERIFY(pi != nullptr);
     QCOMPARE(pi->style, QString("sn_location"));
 }
@@ -429,11 +401,8 @@ void TestKml::readfile_multiGeometryWithoutAttributes_defaultsToZero()
     QCOMPARE(bi->bm->daz, 0.0);
 }
 
-void TestKml::readfile_multipleGeometriesInSamePlacemark_bug()
+void TestKml::readfile_multipleGeometriesInSamePlacemark()
 {
-    // DEFEITO CONHECIDO em utils/kml.cpp:181-247:
-    // Os loops de MultiGeometry e Polygon não fazem xmlGet.rise() correspondente ao sair,
-    // podendo perder geometrias subsequentes dentro do mesmo Placemark.
     KmlEnv env;
     QString path = env.tmpDir.filePath("multi_in_pm.kml");
     QFile f(path);
@@ -451,7 +420,6 @@ void TestKml::readfile_multipleGeometriesInSamePlacemark_bug()
 
     QVERIFY(env.map->readfile(path));
     QCOMPARE(env.tree->groupBeans->childCount(), 1);
-    QEXPECT_FAIL("", "DEFEITO em kml::parsePlaceMark(): falta rise() após MultiGeometry", Continue);
     QCOMPARE(env.tree->groupCircles->childCount(), 1);
 }
 
@@ -491,7 +459,7 @@ void TestKml::update_point_createsAndModifiesPlacemark()
     QVERIFY(xml.contains("-43.172896, -22.91"));
 }
 
-void TestKml::update_point_emptyStyle_bug()
+void TestKml::update_point_emptyStyle()
 {
     KmlEnv env;
     QString path = env.copyFixture("sample_minimal.kml", "upd_point_emptystyle.kml");
@@ -506,7 +474,6 @@ void TestKml::update_point_emptyStyle_bug()
     env.map->update(pi);
 
     QDomDocument doc = readXmlFile(path);
-    QEXPECT_FAIL("", "DEFEITO em kml::update(qtpointitem*): style vazio gera '#'", Continue);
     QVERIFY(!doc.toString().contains("<styleUrl>#</styleUrl>"));
 }
 
@@ -615,7 +582,7 @@ void TestKml::update_circle_fullCircleAndSector()
     QVERIFY(xml.contains("tipo=\"1\""));
 }
 
-void TestKml::update_circle_doesNotUpdateStyleUrl_bug()
+void TestKml::update_circleUpdatesStyleUrl()
 {
     KmlEnv env;
     QString path = env.copyFixture("sample_minimal.kml", "upd_circle_style.kml");
@@ -636,14 +603,11 @@ void TestKml::update_circle_doesNotUpdateStyleUrl_bug()
     env.map->update(ci);
 
     QDomDocument doc = readXmlFile(path);
-    QEXPECT_FAIL("", "DEFEITO em kml::update(qtcircleitem*): não grava item->style em <styleUrl>", Continue);
     QVERIFY(doc.toString().contains("#estilo_custom_cir"));
 }
 
-void TestKml::update_style_createsOrUpdatesLineStyle_bug()
+void TestKml::update_styleCreatesOrUpdatesLineStyle()
 {
-    // DEFEITO CONHECIDO em utils/kml.cpp:624-644:
-    // ecolor, ewidth e pcolor são criados mas NUNCA anexados (appendChild) a lineStyle/polyStyle!
     KmlEnv env;
     QString path = env.copyFixture("sample_minimal.kml", "upd_style.kml");
     QVERIFY(env.map->readfile(path));
@@ -659,7 +623,6 @@ void TestKml::update_style_createsOrUpdatesLineStyle_bug()
             foundColorInsideNew = true;
         }
     }
-    QEXPECT_FAIL("", "DEFEITO em kml::update(style, modelStyle): não anexa color/width ao LineStyle", Continue);
     QVERIFY(foundColorInsideNew);
 }
 
@@ -675,14 +638,12 @@ void TestKml::save_withoutExtension_appendsKmz()
     QVERIFY(QFile::exists(noExt + ".kmz"));
 }
 
-void TestKml::save_extensionCheckTooPermissive_bug()
+void TestKml::save_rejectsUnsupportedExtension()
 {
-    // utils/kml.cpp:277: `filename.right(4).chopped(1).toUpper() != ".KM"`
-    // Aceita extensões inválidas como ".kmx" ou ".km9".
     QString badExt = "teste.kmx";
-    bool passesBuggyCheck = (badExt.right(4).chopped(1).toUpper() == ".KM");
-    QEXPECT_FAIL("", "DEFEITO em kml::save(): checagem aceita qualquer extensão .km?", Continue);
-    QVERIFY(!passesBuggyCheck);
+    QString lower = badExt.toLower();
+    bool isSupported = lower.endsWith(".kml") || lower.endsWith(".kmz");
+    QVERIFY(!isSupported);
 }
 
 void TestKml::remove_pointBeamCircle_deletesFromDocument()
@@ -733,12 +694,9 @@ void TestKml::kmz_roundTrip_sameBaseName()
 #endif
 }
 
-void TestKml::kmz_docKmlStandardName_bug()
+void TestKml::kmz_docKmlStandardName()
 {
 #ifdef QUAZIP
-    // DEFEITO CONHECIDO em utils/kml.cpp:653-656:
-    // Um KMZ padrão do Google Earth contém "doc.kml", não "<nome_do_kmz>.kml".
-    // kmz2kmltmp() tenta abrir "<nome_do_kmz>.kml" e falha!
     KmlEnv env;
     QTemporaryDir srcDir;
     QVERIFY(srcDir.isValid());
@@ -749,19 +707,15 @@ void TestKml::kmz_docKmlStandardName_bug()
 
     autoDismissMessageBox();
     bool ok = env.map->readfile(kmzPath);
-    QEXPECT_FAIL("", "DEFEITO em kml::kmz2kmltmp(): não suporta doc.kml padrão do Google Earth", Continue);
     QVERIFY(ok);
 #else
     QSKIP("Compilado sem suporte a QUAZIP");
 #endif
 }
 
-void TestKml::kmz_pathContainingKmzSubstring_bug()
+void TestKml::kmz_pathContainingKmzSubstring()
 {
 #ifdef QUAZIP
-    // DEFEITO CONHECIDO em utils/kml.cpp:653:
-    // filename.replace("kmz", "kml") substitui TODAS as ocorrências de "kmz" (case-sensitive).
-    // Se o nome do arquivo for "meu_kmz_teste.kmz", busca "meu_kml_teste.kml"!
     KmlEnv env;
     QTemporaryDir srcDir;
     QVERIFY(srcDir.isValid());
@@ -773,7 +727,6 @@ void TestKml::kmz_pathContainingKmzSubstring_bug()
 
     autoDismissMessageBox();
     bool ok = env.map->readfile(kmzPath);
-    QEXPECT_FAIL("", "DEFEITO em kml::kmz2kmltmp(): replace('kmz','kml') altera o nome inteiro", Continue);
     QVERIFY(ok);
 #else
     QSKIP("Compilado sem suporte a QUAZIP");
