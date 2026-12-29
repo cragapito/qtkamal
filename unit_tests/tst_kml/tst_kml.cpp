@@ -94,6 +94,7 @@ private slots:
     void readfile_missingFile_returnsFalse();
     void readfile_stylesAndStyleMap_registered();
     void readfile_secondFile_disablesPreviousItems();
+    void readfile_reopeningSavedFile_preservesEdits();
     void readfile_polygonCenterWithoutSpace();
     void readfile_placemarkWithoutName_skipped();
     void readfile_styleUrlBeforeName();
@@ -324,10 +325,37 @@ void TestKml::readfile_secondFile_disablesPreviousItems()
     QVERIFY(!env.tree->groupPoints->child(1)->isDisabled());
 }
 
+void TestKml::readfile_reopeningSavedFile_preservesEdits()
+{
+    KmlEnv env;
+    QString path = env.copyFixture("sample_minimal.kml", "saved_map.kml");
+    QVERIFY(env.map->readfile(path));
+
+    auto *editedPoint = new qtpointitem();
+    editedPoint->pc->x = -22.906847;
+    editedPoint->pc->y = -43.172896;
+    editedPoint->setText(0, "Ponto editado");
+    editedPoint->style = "sn_place";
+    env.tree->groupPoints->addChild(editedPoint);
+    env.map->update(editedPoint);
+
+    QVERIFY(env.map->readfile(path));
+
+    QDomDocument doc = readXmlFile(path);
+    QCOMPARE(doc.elementsByTagName("Placemark").size(), 2);
+    QVERIFY(doc.toString().contains("Ponto editado"));
+
+    int enabledPoints = 0;
+    for (int i = 0; i < env.tree->groupPoints->childCount(); ++i) {
+        if (!env.tree->groupPoints->child(i)->isDisabled())
+            ++enabledPoints;
+    }
+    QCOMPARE(enabledPoints, 2);
+    QCOMPARE(QDir(env.tmpDir.path()).entryList(QStringList() << "*.kml", QDir::Files).size(), 1);
+}
+
 void TestKml::readfile_polygonCenterWithoutSpace()
 {
-    // DEFEITO CONHECIDO em utils/kml.cpp:236:
-    // split(", ") exige espaço após a vírgula no atributo center do LinearRing.
     KmlEnv env;
     QString path = env.tmpDir.filePath("center_nospace.kml");
     QFile f(path);

@@ -18,7 +18,7 @@ make[1]: Nothing to be done for 'first'.
 make[1]: Leaving directory '/home/cleyton/compile/qtkamal/unit_tests/build/tst_config'
 cd tst_stylefold/ && ( test -e Makefile || /usr/lib/qt5/bin/qmake -o Makefile /home/cleyton/compile/qtkamal/unit_tests/tst_stylefold/tst_stylefold.pro ) && make -f Makefile 
 make[1]: Entering directory '/home/cleyton/compile/qtkamal/unit_tests/build/tst_stylefold'
-make[1]: Nothing to be done for 'first'.
+g++ -Wl,-O1 -o tst_stylefold .obj/tst_stylefold.o .obj/stylefold.o .obj/networkicon.o .obj/qrc_res.o .obj/moc_stylefold.o .obj/moc_networkicon.o   -lgsl -lgslcblas -lquazip5 /usr/lib/x86_64-linux-gnu/libQt5Widgets.so /usr/lib/x86_64-linux-gnu/libQt5Gui.so /usr/lib/x86_64-linux-gnu/libQt5Network.so /usr/lib/x86_64-linux-gnu/libQt5Xml.so /usr/lib/x86_64-linux-gnu/libQt5Test.so /usr/lib/x86_64-linux-gnu/libQt5Core.so -lGL -lpthread   
 make[1]: Leaving directory '/home/cleyton/compile/qtkamal/unit_tests/build/tst_stylefold'
 cd tst_qxmlputget/ && ( test -e Makefile || /usr/lib/qt5/bin/qmake -o Makefile /home/cleyton/compile/qtkamal/unit_tests/tst_qxmlputget/tst_qxmlputget.pro ) && make -f Makefile 
 make[1]: Entering directory '/home/cleyton/compile/qtkamal/unit_tests/build/tst_qxmlputget'
@@ -71,7 +71,7 @@ PASS   : TestBase::straight_isValid_invalidCases()
 PASS   : TestBase::straight_streamOperator()
 PASS   : TestBase::template_realData()
 PASS   : TestBase::cleanupTestCase()
-Totals: 20 passed, 0 failed, 0 skipped, 0 blacklisted, 4ms
+Totals: 20 passed, 0 failed, 0 skipped, 0 blacklisted, 1ms
 ********* Finished testing of TestBase *********
 
 ------------------------------------------------------------
@@ -153,7 +153,7 @@ PASS   : TestConfig::saveAndReload_persistsValues()
 PASS   : TestConfig::reset_removesIniFile()
 PASS   : TestConfig::reset_inMemoryFields()
 PASS   : TestConfig::cleanupTestCase()
-Totals: 6 passed, 0 failed, 0 skipped, 0 blacklisted, 11ms
+Totals: 6 passed, 0 failed, 0 skipped, 0 blacklisted, 16ms
 ********* Finished testing of TestConfig *********
 
 ------------------------------------------------------------
@@ -172,7 +172,7 @@ PASS   : TestStyleFold::addStyle_emptyUrl_registersPendingIcon()
 PASS   : TestStyleFold::addMappedStyle_mapsToExistingUrl()
 PASS   : TestStyleFold::solvePendingIcons_safeWhenEmpty()
 PASS   : TestStyleFold::cleanupTestCase()
-Totals: 11 passed, 0 failed, 0 skipped, 0 blacklisted, 18ms
+Totals: 11 passed, 0 failed, 0 skipped, 0 blacklisted, 10ms
 ********* Finished testing of TestStyleFold *********
 
 ------------------------------------------------------------
@@ -227,7 +227,7 @@ PASS   : TestGbCoordinates::editCoordinates_zeroDegrees()
 PASS   : TestGbCoordinates::lonseg_emitsEditDone()
 PASS   : TestGbCoordinates::dialogs_constructCleanly()
 PASS   : TestGbCoordinates::cleanupTestCase()
-Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 24ms
+Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 25ms
 ********* Finished testing of TestGbCoordinates *********
 
 ------------------------------------------------------------
@@ -249,6 +249,7 @@ QWARN  : TestKml::readfile_missingFile_returnsFalse() This plugin does not suppo
 PASS   : TestKml::readfile_missingFile_returnsFalse()
 PASS   : TestKml::readfile_stylesAndStyleMap_registered()
 PASS   : TestKml::readfile_secondFile_disablesPreviousItems()
+PASS   : TestKml::readfile_reopeningSavedFile_preservesEdits()
 PASS   : TestKml::readfile_polygonCenterWithoutSpace()
 PASS   : TestKml::readfile_placemarkWithoutName_skipped()
 PASS   : TestKml::readfile_styleUrlBeforeName()
@@ -273,7 +274,7 @@ PASS   : TestKml::kmz_pathContainingKmzSubstring()
 PASS   : TestKml::template_readRealKmlFile()
 PASS   : TestKml::template_createMissionAndSaveKml()
 PASS   : TestKml::cleanupTestCase()
-Totals: 36 passed, 0 failed, 0 skipped, 0 blacklisted, 157ms
+Totals: 37 passed, 0 failed, 0 skipped, 0 blacklisted, 162ms
 ********* Finished testing of TestKml *********
 
 ------------------------------------------------------------
@@ -302,7 +303,7 @@ PASS   : TestKamalTree::clearOldHandler_safeWhenNoDisabledItems()
 PASS   : TestKamalTree::clearOldHandler_removesDisabledItemsOnly()
 PASS   : TestKamalTree::template_beamConversionsWorkflow()
 PASS   : TestKamalTree::cleanupTestCase()
-Totals: 21 passed, 0 failed, 0 skipped, 0 blacklisted, 100ms
+Totals: 21 passed, 0 failed, 0 skipped, 0 blacklisted, 96ms
 ********* Finished testing of TestKamalTree *********
 
 ------------------------------------------------------------
@@ -323,7 +324,7 @@ PASS   : TestQtKamal::actionTrTarget_computesIntersectionPoint()
 QWARN  : TestQtKamal::actionTrTarget_invalidBeams_showsWarningAndRestoresCursor() This plugin does not support propagateSizeHints()
 PASS   : TestQtKamal::actionTrTarget_invalidBeams_showsWarningAndRestoresCursor()
 PASS   : TestQtKamal::cleanupTestCase()
-Totals: 12 passed, 0 failed, 0 skipped, 0 blacklisted, 142ms
+Totals: 12 passed, 0 failed, 0 skipped, 0 blacklisted, 139ms
 ********* Finished testing of TestQtKamal *********
 
 ==> Todos os 11 conjuntos de testes finalizaram sem falhas inesperadas.
