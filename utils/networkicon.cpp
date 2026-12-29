@@ -2,6 +2,7 @@
 #include "networkicon.h"
 
 #include <iostream>
+#include <QDebug>
 
 NetworkIcon::NetworkIcon(QIcon *newni)
 {
@@ -20,7 +21,7 @@ void NetworkIcon::request(QUrl url)
 void NetworkIcon::finishedSlot(QNetworkReply *reply )
 {
     if (reply->error() != QNetworkReply::NoError ) {
-        std::cerr << "Error bringing icon: " << reply->errorString().toStdString();
+        qDebug() << "Error bringing icon: " << reply->errorString().toStdString();
     } else {
         QImageReader imageReader(reply);
         QImage pic = imageReader.read();

@@ -48,7 +48,7 @@ void qtkamal::dropEvent(QDropEvent *ev) {
 void qtkamal::dragEnterEvent(QDragEnterEvent *ev) {
   QList<QUrl> urls = ev->mimeData()->urls();
   foreach (QUrl url, urls) {
-    qDebug() << url.toString();
+    //qDebug() << url.toString();
     if (QFileInfo(url.toLocalFile()).suffix().toUpper() != "KML" &&
             QFileInfo(url.toLocalFile()).suffix().toUpper() != "KMZ" )
     {
@@ -287,12 +287,12 @@ void qtkamal::on_actionTrTarget_triggered() {
   try {
     LinearSolver ls(vs);
 
-    std::cout << "Calculando cruzamento de " << vbeans->size() << " retas."
-              << std::endl;
+    //std::cout << "Calculando cruzamento de " << vbeans->size() << " retas."
+    //          << std::endl;
     c = ls.solve();
 
-    std::cout << "Localização estimada em " << (Coordinate *)c << std::endl;
-    std::cout << ls.getResidual() << std::endl;
+    //std::cout << "Localização estimada em " << (Coordinate *)c << std::endl;
+    //std::cout << ls.getResidual() << std::endl;
   } catch (const std::invalid_argument &e) {
     delete c;
     QApplication::restoreOverrideCursor();
