@@ -1,5 +1,6 @@
 #include "Coordinate.h"
-#include <math.h>
+#include <cmath>
+#include <limits>
 
 Coordinate::Coordinate(){
 	this->x = 0;
@@ -17,17 +18,28 @@ Coordinate::Coordinate( const int lat_gr, const int lat_min, const double lat_se
     this->setGMS( lat_gr, lat_min, lat_seg, lon_gr, lon_min, lon_seg );
 }
 
-int Coordinate::setGMS(const int lat_gr, const int lat_min, const double lat_seg, const int lon_gr, const int lon_min, const double lon_seg)
+int Coordinate::setGMS(const int lat_gr, const int lat_min, const double lat_seg,
+                       const int lon_gr, const int lon_min, const double lon_seg,
+                       const int lat_sign, const int lon_sign)
 {
-    this->x = ( lat_gr > 0 ?
-            lat_gr + lat_min / 60.0 + lat_seg / 3600.0 :
-            lat_gr - lat_min / 60.0 - lat_seg / 3600.0 ) ;
+    double lat_mag = std::abs(static_cast<double>(lat_gr)) + lat_min / 60.0 + lat_seg / 3600.0;
+    double lon_mag = std::abs(static_cast<double>(lon_gr)) + lon_min / 60.0 + lon_seg / 3600.0;
 
-    this->y = ( lon_gr > 0 ?
-            lon_gr + lon_min / 60.0 + lon_seg / 3600.0 :
-                    lon_gr - lon_min / 60.0 - lon_seg / 3600.0 ) ;
+    bool lat_neg = (lat_sign < 0) || (lat_sign == 0 && lat_gr < 0);
+    bool lon_neg = (lon_sign < 0) || (lon_sign == 0 && lon_gr < 0);
+
+    this->x = (lat_neg && lat_mag != 0.0) ? -lat_mag : lat_mag;
+    this->y = (lon_neg && lon_mag != 0.0) ? -lon_mag : lon_mag;
 
     return 0;
+}
+
+bool Coordinate::isValid() const
+{
+    return std::isfinite(this->x) &&
+           std::isfinite(this->y) &&
+           this->x >= -90.0 && this->x <= 90.0 &&
+           this->y >= -180.0 && this->y <= 180.0;
 }
 
 double Coordinate::operator- ( const Coordinate& c ) {
@@ -51,6 +63,10 @@ double Coordinate::operator- ( const Coordinate& c ) {
     *
     */
 
+    if (!this->isValid() || !c.isValid()) {
+        return std::numeric_limits<double>::quiet_NaN();
+    }
+
     double lat1 = this->x * M_PI / 180; // Converter latitude para radianos
     double lat2 = c.x * M_PI / 180;     // Converter latitude para radianos
     double lon1 = this->y * M_PI / 180; // Converter longitude para radianos
@@ -60,6 +76,10 @@ double Coordinate::operator- ( const Coordinate& c ) {
     double delta_lon = lon2 - lon1;
 
     double a = pow(sin(delta_lat / 2), 2) + cos(lat1) * cos(lat2) * pow(sin(delta_lon / 2), 2);
+    if (a < 0.0)
+        a = 0.0;
+    else if (a > 1.0)
+        a = 1.0;
     double h = 2 * asin(sqrt(a));
 
     double distance = earth_radius * h; // Distância em km

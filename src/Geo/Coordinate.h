@@ -18,7 +18,10 @@ public:
             const int lon_gr, const int lon_min, const double lon_seg );
 
     int setGMS(const int lat_gr, const int lat_min, const double lat_seg,
-           const int lon_gr, const int lon_min, const double lon_seg);
+           const int lon_gr, const int lon_min, const double lon_seg,
+           const int lat_sign = 0, const int lon_sign = 0);
+
+    bool isValid() const;
 
     /*
     *
@@ -37,6 +40,7 @@ public:
    */
 
     double dist ( const Coordinate &c );
+    using Point::operator-;
 	double operator- ( const Coordinate& c );
 
 	friend std::ostream& operator<< ( std::ostream& o, const Coordinate *p );

@@ -1,2 +1,5 @@
 *.pro.user
 build/
+build-coverage/
+.moc/
+.obj/

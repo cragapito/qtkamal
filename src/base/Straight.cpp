@@ -15,7 +15,7 @@ void Straight::define(const Point &pt, const double ang_rad){
 	this->c = -( sin(ang_rad) * pt.x - cos(ang_rad) * pt.y );
 }
 
-Straight::Straight(){}
+Straight::Straight() : a(0.0), b(0.0), c(0.0) {}
 
 Straight::Straight( const double a, const double b, const double c){
 	this->a = a;
@@ -29,11 +29,23 @@ Straight::Straight(const Point &pt, const double ang_graus){
 }
 
 void Straight::define(const Point &A, const Point &B){
-	double m = (B.y - A.y) / (B.x - A.x);
-	double ang_rad = atan(m);
-    define( A, ang_rad);
-	// Verifica se a reta calculada para A passa pelo ponto B também
-    //assert( fabs ( this->a * B.x + this->b * B.y + this->c ) < 0.000001 );
+	double dx = B.x - A.x;
+	double dy = B.y - A.y;
+	if (dx == 0.0 && dy == 0.0) {
+		this->a = 0.0;
+		this->b = 0.0;
+		this->c = 0.0;
+		return;
+	}
+	double ang_rad = std::atan2(dy, dx);
+	define(A, ang_rad);
+}
+
+bool Straight::isValid() const {
+	return std::isfinite(this->a) &&
+	       std::isfinite(this->b) &&
+	       std::isfinite(this->c) &&
+	       (this->a != 0.0 || this->b != 0.0);
 }
 
 Straight::Straight(const Point &A, const Point &B){

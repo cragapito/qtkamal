@@ -35,11 +35,10 @@ gbcoordinates::~gbcoordinates()
 Coordinate *gbcoordinates::returnCoord() {
     if ( ! gbc ) gbc = new Coordinate();
 
-    int lat = ui->latgr->text().toInt();
-    int lon = ui->longr->text().toInt();
-
-    if ( ui->comboLat->currentIndex() == 0 ) lat *= -1;
-    if ( ui->comboLon->currentIndex() == 0 ) lon *= -1;
+    int lat = std::abs(ui->latgr->text().toInt());
+    int lon = std::abs(ui->longr->text().toInt());
+    int lat_sign = (ui->comboLat->currentIndex() == 0) ? -1 : 1;
+    int lon_sign = (ui->comboLon->currentIndex() == 0) ? -1 : 1;
 
     gbc->setGMS( lat,
                ui->latmin->text().toInt(),
@@ -47,7 +46,9 @@ Coordinate *gbcoordinates::returnCoord() {
 
                lon,
                ui->lonmin->text().toInt(),
-               ui->lonseg->text().toDouble() );
+               ui->lonseg->text().toDouble(),
+               lat_sign,
+               lon_sign );
 
     return gbc;
 }

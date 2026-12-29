@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2"
+     xmlns:gx="http://www.google.com/kml/ext/2.2"
+     xmlns:kml="http://www.opengis.net/kml/2.2"
+     xmlns:atom="http://www.w3.org/2005/Atom">
+  <Document>
+    <name>Sample Valid KML</name>
+    <Style id="sn_place">
+      <IconStyle>
+        <Icon>
+          <href>http://maps.google.com/mapfiles/kml/shapes/open-diamond.png</href>
+        </Icon>
+      </IconStyle>
+    </Style>
+    <Style id="sn_man">
+      <IconStyle>
+        <Icon>
+          <href>http://maps.google.com/mapfiles/kml/shapes/man.png</href>
+        </Icon>
+      </IconStyle>
+      <LineStyle>
+        <color>7fffaa55</color>
+        <width>10</width>
+      </LineStyle>
+    </Style>
+    <Style id="sn_erm">
+      <IconStyle>
+        <Icon>
+          <href>http://maps.google.com/mapfiles/kml/shapes/target.png</href>
+        </Icon>
+      </IconStyle>
+      <LineStyle>
+        <color>7f00aaff</color>
+        <width>10</width>
+      </LineStyle>
+    </Style>
+    <Style id="sn_cir">
+      <IconStyle>
+        <Icon>
+          <href>http://maps.google.com/mapfiles/kml/shapes/open-diamond.png</href>
+        </Icon>
+      </IconStyle>
+      <LineStyle>
+        <color>7f00aaff</color>
+        <width>1.4</width>
+      </LineStyle>
+      <PolyStyle>
+        <color>66ffffaa</color>
+      </PolyStyle>
+    </Style>
+    <Style id="custom_icon">
+      <IconStyle>
+        <Icon>
+          <href>http://example.invalid/custom.png</href>
+        </Icon>
+      </IconStyle>
+    </Style>
+    <StyleMap id="sm_custom">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#custom_icon</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#sn_place</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Placemark>
+      <name>Ponto Alpha</name>
+      <styleUrl>#sn_place</styleUrl>
+      <Point>
+        <coordinates>-46.633308,-23.550520,0</coordinates>
+      </Point>
+    </Placemark>
+    <Placemark>
+      <name>Ponto Custom Style</name>
+      <styleUrl>http://external.invalid/styles.kml#sm_custom</styleUrl>
+      <Point>
+        <coordinates>-47.929720,-15.779720,0</coordinates>
+      </Point>
+    </Placemark>
+    <Placemark>
+      <name>Feixe Manual 1</name>
+      <styleUrl>#sn_man</styleUrl>
+      <MultiGeometry tipo="0" alcance="12.5" azimute="45">
+        <Point>
+          <coordinates>-46.633308,-23.550520</coordinates>
+        </Point>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-46.633308,-23.550520,0 -46.5467,-23.4709,0 </coordinates>
+        </LineString>
+      </MultiGeometry>
+    </Placemark>
+    <Placemark>
+      <name>Feixe ERM 1</name>
+      <styleUrl>#sn_erm</styleUrl>
+      <MultiGeometry tipo="1" alcance="25" azimute="135">
+        <Point>
+          <coordinates>-46.700000,-23.600000</coordinates>
+        </Point>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-46.700000,-23.600000,0 -46.5268,-23.7589,0 </coordinates>
+        </LineString>
+      </MultiGeometry>
+    </Placemark>
+    <Placemark>
+      <name>Area Circular</name>
+      <styleUrl>#sn_cir</styleUrl>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing tipo="0" radius="2.5" points="36" azimute="0" abertura="360" center="-46.633308, -23.550520">
+            <coordinates>-46.633308,-23.528062,0 -46.633308,-23.528062,0 </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Folder>
+      <name>Pasta 1</name>
+      <Placemark>
+        <name>Ponto Em Pasta</name>
+        <styleUrl>#sn_place</styleUrl>
+        <Point>
+          <coordinates>-43.172896,-22.906847,0</coordinates>
+        </Point>
+      </Placemark>
+    </Folder>
+  </Document>
+</kml>

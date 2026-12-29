@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TEMPLATE PARA DADOS REAIS DO USUÁRIO
+  Substitua os valores TODO_... pelos seus dados reais de radiodeterminação
+  e salve uma cópia (ex.: meus_dados.kml) para usar nos testes de template.
+  Lembrete KML: coordenadas são sempre LONGITUDE,LATITUDE[,ALTITUDE].
+-->
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>TEMPLATE_MISSAO_REAL</name>
+    <Placemark>
+      <name>TODO_NOME_PONTO_REF</name>
+      <styleUrl>#sn_place</styleUrl>
+      <Point>
+        <coordinates>-46.633308,-23.550520,0</coordinates>
+      </Point>
+    </Placemark>
+    <Placemark>
+      <name>TODO_NOME_ESTACAO_1</name>
+      <styleUrl>#sn_erm</styleUrl>
+      <MultiGeometry tipo="1" alcance="15.0" azimute="0.0">
+        <Point>
+          <coordinates>-46.633308,-23.550520</coordinates>
+        </Point>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-46.633308,-23.550520,0 -46.633308,-23.415772,0 </coordinates>
+        </LineString>
+      </MultiGeometry>
+    </Placemark>
+    <Placemark>
+      <name>TODO_NOME_FEIXE_MANUAL_1</name>
+      <styleUrl>#sn_man</styleUrl>
+      <MultiGeometry tipo="0" alcance="10.0" azimute="90.0">
+        <Point>
+          <coordinates>-46.700000,-23.550520</coordinates>
+        </Point>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>-46.700000,-23.550520,0 -46.602000,-23.550520,0 </coordinates>
+        </LineString>
+      </MultiGeometry>
+    </Placemark>
+    <Placemark>
+      <name>TODO_NOME_AREA_1</name>
+      <styleUrl>#sn_cir</styleUrl>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing tipo="0" radius="1.0" points="50" azimute="0" abertura="360" center="-46.633308, -23.550520">
+            <coordinates>-46.633308,-23.541537,0 -46.633308,-23.541537,0 </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+  </Document>
+</kml>

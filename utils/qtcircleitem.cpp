@@ -2,6 +2,8 @@
 #include "dialogs/circledialog.h"
 #include "src/Geo/Beam.h"
 
+#include <cmath>
+
 qtcircleitem::qtcircleitem(QTreeWidget *parent) :
     QTreeWidgetItem(parent)
 {
@@ -30,9 +32,13 @@ void qtcircleitem::setText(int column, const QString &text)
 
 void qtcircleitem::calc()
 {
+     perimeter.clear();
+
+     if (!std::isfinite(points) || points <= 0.0)
+         return;
+
      Beam *b = new Beam();
      b->source = center;
-     perimeter.clear();
 
      if ( tipoSelect == 0 ) {
 

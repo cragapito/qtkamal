@@ -5,14 +5,14 @@ Point::Point( double x, double y ){
 	this->y = y;
 }
 
-double Point::operator- ( const Point &b ){
+double Point::operator- ( const Point &b ) const{
 	/*
         ________________________________
-       /             2                2
-     \/ (|xb| - |xa|)  + (|yb| - |ya|)
+       /         2            2
+     \/ (xb - xa)  + (yb - ya)
 
 	 */
-	return sqrt( pow( fabs (b.x) - fabs (this->x) , 2.0 ) + pow( fabs (b.y) - fabs (this->y), 2.0 ) );
+	return sqrt( pow( b.x - this->x , 2.0 ) + pow( b.y - this->y, 2.0 ) );
 }
 
 std::ostream& operator<< ( std::ostream& o, const Point *s ) {

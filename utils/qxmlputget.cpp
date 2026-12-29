@@ -22,6 +22,14 @@
 **             Date: 05.03.12                                             **
 ****************************************************************************/
 
+// Keep this component's diagnostic logging out of all compiled binaries.
+#ifndef QT_NO_DEBUG_OUTPUT
+#define QT_NO_DEBUG_OUTPUT
+#endif
+#ifndef QT_NO_WARNING_OUTPUT
+#define QT_NO_WARNING_OUTPUT
+#endif
+
 #include "qxmlputget.h"
 
 /*! \mainpage
@@ -595,7 +603,7 @@ void QXmlPut::putByteArray(const QString &tagName, const QByteArray &value, int 
   } else
     data = value.toBase64();
   
-  QString newLine = "\n";
+  const QByteArray newLine = "\n";
   QByteArray sepData;
   sepData.reserve(data.size() + (int)(data.size()/(double)blockWidth+0.5)*newLine.size());
   int p = 0;
@@ -2434,7 +2442,5 @@ QVector<bool> QXmlGet::strToBoolVector(QString value, bool *ok, QXmlPutGet::Bool
   if (ok) *ok = true;
   return result;
 }
-
-
 
 

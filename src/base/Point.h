@@ -10,7 +10,7 @@ public:
 	double y;
 
 	Point( double x = 0 , double y = 0 );
-	virtual double operator- ( const Point &b );
+	virtual double operator- ( const Point &b ) const;
 	friend std::ostream& operator<< ( std::ostream& o, const Point *p );
     virtual ~Point() {};
 };

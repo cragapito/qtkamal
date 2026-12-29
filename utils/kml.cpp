@@ -7,6 +7,8 @@
 #include <QFileDialog>
 #include <QApplication>
 #include <QTemporaryFile>
+#include <QDirIterator>
+#include <QSet>
 
 kml::kml(QWidget *parent, kamalTree *wt, styleFold *styFold) {
   this->sty = styFold;
@@ -135,119 +137,99 @@ void kml::parseFolder(QXmlGet xmlGet) {
 }
 
 void kml::parsePlaceMark(QDomElement e, QXmlGet xmlGet) {
-  QString placeName;
+  Q_UNUSED(xmlGet);
+
+  QString placeName = e.firstChildElement("name").text().trimmed();
+  if (placeName.isEmpty())
+    return;
+
   QString style;
-
-  xmlGet.descend();
-  if (xmlGet.find("name")) {
-    placeName = xmlGet.getString();
-    xmlGet.findNextAndDescend("styleUrl");
-
-    if (xmlGet.getString().contains("#")) {
-      /*
-       * Se o estilo estiver definido em outro arquivo (ou url),
-       * o endereço estará antes do caracter #
-       */
-      style = xmlGet.getString().split("#").at(1);
-    }
-    xmlGet.rise();
-
-    // Point
-    while (xmlGet.findNextAndDescend("Point")) {
-      if (xmlGet.find("coordinates")) {
-        qtpointitem *pi = new qtpointitem();
-        QStringList StringList =
-            xmlGet.getString().split(","); // longitude, latitude
-        pi->setText(0, placeName);
-
-        if (StringList.count() >= 2) {
-          pi->pc->x = StringList.at(1).toDouble();
-          pi->pc->y = StringList.at(0).toDouble();
-          pi->element = e;
-        }
-
-        pi->style = style;
-
-        (pi->style.isEmpty()) ? pi->style = "sn_place" : pi->style = style;
-
-        sty->setIconStyle(pi->style, pi);
-        wtree->groupPoints->addChild(pi);
-      }
-      xmlGet.rise();
-    }
-
-    // Beam
-    while (xmlGet.findNext("MultiGeometry")) {
-      qtbeamitem *bi = new qtbeamitem();
-
-      bi->element = e;
-      bi->alcance = xmlGet.getAttributeDouble("alcance");
-      bi->bm->daz = xmlGet.getAttributeDouble("azimute");
-
-      if (xmlGet.getAttributeInt("tipo")) {
-        bi->beamType = bi->ERM;
-      } else {
-        bi->beamType = bi->MAN;
-      }
-
-      xmlGet.descend();
-      while (xmlGet.findNextAndDescend("LineString")) {
-        if (xmlGet.find("coordinates")) {
-          QStringList StringList = xmlGet.getString().split(",");
-          bi->setText(0, placeName);
-
-          if (StringList.count() >= 2) {
-            bi->bm->source->x = StringList.at(1).toDouble();
-            bi->bm->source->y = StringList.at(0).toDouble();
-            bi->bm->proj(bi->alcance);
-          }
-
-          bi->style = style;
-          sty->setIconStyle(style, bi);
-          if (bi->beamType == bi->MAN) {
-            wtree->groupBeans->addChild(bi);
-            wtree->groupBeans->setExpanded(true);
-          } else {
-            wtree->groupERMs->addChild(bi);
-            wtree->groupERMs->setExpanded(true);
-          }
-        }
-        xmlGet.rise();
-      }
-    }
-
-    // Circle / Section
-    while (xmlGet.findNext("Polygon")) {
-      qtcircleitem *ci = new qtcircleitem();
-
-      ci->element = e;
-
-      xmlGet.descend();
-      xmlGet.findAndDescend("outerBoundaryIs");
-      xmlGet.findAndDescend("LinearRing");
-
-      ci->radius = xmlGet.getAttributeDouble("radius");
-      ci->points = xmlGet.getAttributeDouble("points");
-      ci->azimute = xmlGet.getAttributeDouble("azimute");
-      ci->abertura = xmlGet.getAttributeDouble("abertura");
-      ci->tipoSelect = xmlGet.getAttributeInt("tipo");
-
-      ci->setText(0, placeName);
-
-      QStringList StringList = xmlGet.getAttributeString("center").split(", ");
-
-      if (StringList.count() >= 2) {
-        ci->center->x = StringList.at(1).toDouble();
-        ci->center->y = StringList.at(0).toDouble();
-        ci->calc();
-      }
-
-      wtree->groupCircles->addChild(ci);
-      sty->setIconStyle(style, ci);
-      wtree->groupCircles->setExpanded(true);
-    }
+  QString styleUrl = e.firstChildElement("styleUrl").text().trimmed();
+  if (styleUrl.contains("#")) {
+    style = styleUrl.split("#").at(1);
   }
-  xmlGet.rise();
+
+  for (QDomElement point = e.firstChildElement("Point"); !point.isNull();
+       point = point.nextSiblingElement("Point")) {
+    QDomElement coordinates = point.firstChildElement("coordinates");
+    if (coordinates.isNull())
+      continue;
+
+    QStringList values = coordinates.text().split(",");
+    qtpointitem *pi = new qtpointitem();
+    pi->setText(0, placeName);
+    pi->element = e;
+
+    if (values.count() >= 2) {
+      pi->pc->x = values.at(1).trimmed().toDouble();
+      pi->pc->y = values.at(0).trimmed().toDouble();
+    }
+
+    pi->style = style.isEmpty() ? "sn_place" : style;
+    sty->setIconStyle(pi->style, pi);
+    wtree->groupPoints->addChild(pi);
+  }
+
+  for (QDomElement geometry = e.firstChildElement("MultiGeometry"); !geometry.isNull();
+       geometry = geometry.nextSiblingElement("MultiGeometry")) {
+    qtbeamitem *bi = new qtbeamitem();
+    bi->element = e;
+    bi->setText(0, placeName);
+    bi->alcance = geometry.attribute("alcance").toDouble();
+    bi->bm->daz = geometry.attribute("azimute").toDouble();
+    bi->beamType = geometry.attribute("tipo").toInt() ? bi->ERM : bi->MAN;
+
+    for (QDomElement line = geometry.firstChildElement("LineString"); !line.isNull();
+         line = line.nextSiblingElement("LineString")) {
+      QDomElement coordinates = line.firstChildElement("coordinates");
+      if (coordinates.isNull())
+        continue;
+
+      QStringList values = coordinates.text().split(",");
+      if (values.count() >= 2) {
+        bi->bm->source->x = values.at(1).trimmed().toDouble();
+        bi->bm->source->y = values.at(0).trimmed().toDouble();
+        bi->bm->proj(bi->alcance);
+      }
+
+      bi->style = style;
+      sty->setIconStyle(style, bi);
+      if (bi->beamType == bi->MAN)
+        wtree->groupBeans->addChild(bi);
+      else
+        wtree->groupERMs->addChild(bi);
+    }
+
+    if (bi->parent() == nullptr)
+      delete bi;
+  }
+
+  for (QDomElement polygon = e.firstChildElement("Polygon"); !polygon.isNull();
+       polygon = polygon.nextSiblingElement("Polygon")) {
+    QDomElement ring = polygon.firstChildElement("outerBoundaryIs")
+                           .firstChildElement("LinearRing");
+
+    qtcircleitem *ci = new qtcircleitem();
+    ci->element = e;
+    ci->setText(0, placeName);
+    ci->radius = ring.attribute("radius").toDouble();
+    ci->points = ring.attribute("points").toDouble();
+    ci->azimute = ring.attribute("azimute").toDouble();
+    ci->abertura = ring.attribute("abertura").toDouble();
+    ci->tipoSelect = ring.attribute("tipo").toInt();
+
+    QStringList center = ring.attribute("center").split(",");
+    if (center.count() >= 2) {
+      ci->center->x = center.at(1).trimmed().toDouble();
+      ci->center->y = center.at(0).trimmed().toDouble();
+      ci->calc();
+    }
+
+    ci->style = style;
+    wtree->groupCircles->addChild(ci);
+    sty->setIconStyle(style, ci);
+    wtree->groupCircles->setExpanded(true);
+  }
 }
 
 bool kml::save() {
@@ -273,13 +255,25 @@ bool kml::save() {
       filename = "Sem nome";
   }
 
-  if ( filename.right(4).chopped(1).toUpper() != ".KM" ){
+  QString lowerFilename = filename.toLower();
+  if (!lowerFilename.endsWith(".kml") && !lowerFilename.endsWith(".kmz")) {
     filename.append(".kmz");
   }
 
   QString ext = filename.right(1);
   if (ext.toLower() == 'z') {
-      kmz2kmltmp();
+      if (zfilename == nullptr) {
+          zfilename = filename;
+          if (!dirtmp.isValid()) {
+              QApplication::restoreOverrideCursor();
+              QMessageBox::critical(parent, "Erro",
+                                    "Falha ao criar pasta de trabalho temporária.");
+              QApplication::quit();
+              return false;
+          }
+          filename = dirtmp.path() + QDir::separator()
+                   + QFileInfo(zfilename).baseName() + ".kml";
+      }
   }
 
   addStylesToFile();
@@ -325,52 +319,64 @@ void kml::newFile() {
   xmlPut.putString("name", QString(QFileInfo(fname).baseName()));
   wtree->setHeaderLabel(QString(QFileInfo(fname).baseName()));
 
-  addStylesToFile();
-
   *doc = xmlPut.document();
+  addStylesToFile();
 
   // NOTE: Verificar implicações de não salvar o arquivo novo.
   //this->save();
 }
 
 void kml::addStylesToFile() {
-  QXmlGet xmlGet = QXmlGet(*doc);
+  QDomElement document = doc->elementsByTagName("Document").at(0).toElement();
+  if (document.isNull())
+    return;
 
-  if (xmlGet.find("Document")) {
-    xmlGet.descend();
-    xmlGet = xmlGet.restricted();
+  QSet<QString> existingStyles;
+  QDomNodeList styles = doc->elementsByTagName("Style");
+  for (int i = 0; i < styles.size(); ++i) {
+    QDomElement styleElement = styles.at(i).toElement();
+    existingStyles.insert(styleElement.attribute("id"));
   }
 
-  QXmlPut xmlPut = QXmlPut(xmlGet);
+  foreach (const QString &style, sty->mappedUrl.keys()) {
+    if (existingStyles.contains(style))
+      continue;
 
-  while (xmlGet.findNext("Style")) {
-    QString styleTest = xmlGet.getAttributeString("id");
-    if (sty->isInternalStyle(styleTest)) {
-      return; // Já contém os estilos internos
-    }
-  }
+    QDomElement styleElement = doc->createElement("Style");
+    styleElement.setAttribute("id", style);
 
-  foreach (QString style, sty->mappedUrl.keys()) {
-    xmlPut.descend("Style");
-    xmlPut.setAttributeString("id", style);
-    xmlPut.descend("IconStyle");
-    xmlPut.descend("Icon");
-    xmlPut.putString("href", sty->mappedUrl[style].toString());
-    xmlPut.rise();
-    xmlPut.putInt("scale", 1);
-    xmlPut.rise();
+    QDomElement iconStyle = doc->createElement("IconStyle");
+    QDomElement icon = doc->createElement("Icon");
+    QDomElement href = doc->createElement("href");
+    href.appendChild(doc->createTextNode(sty->mappedUrl[style].toString()));
+    icon.appendChild(href);
+    iconStyle.appendChild(icon);
+
+    QDomElement scale = doc->createElement("scale");
+    scale.appendChild(doc->createTextNode("1"));
+    iconStyle.appendChild(scale);
+    styleElement.appendChild(iconStyle);
+
     if (sty->mappedLineColor.contains(style)) {
-      xmlPut.descend("LineStyle");
-      xmlPut.putString("color", sty->mappedLineColor[style]);
-      xmlPut.putString("width", sty->mappedLineWidth[style]);
-      xmlPut.rise();
+      QDomElement lineStyle = doc->createElement("LineStyle");
+      QDomElement color = doc->createElement("color");
+      color.appendChild(doc->createTextNode(sty->mappedLineColor[style]));
+      lineStyle.appendChild(color);
+      QDomElement width = doc->createElement("width");
+      width.appendChild(doc->createTextNode(sty->mappedLineWidth[style]));
+      lineStyle.appendChild(width);
+      styleElement.appendChild(lineStyle);
     }
+
     if (sty->mappedPolyColor.contains(style)) {
-      xmlPut.descend("PolyStyle");
-      xmlPut.putString("color", sty->mappedPolyColor[style]);
-      xmlPut.rise();
+      QDomElement polyStyle = doc->createElement("PolyStyle");
+      QDomElement color = doc->createElement("color");
+      color.appendChild(doc->createTextNode(sty->mappedPolyColor[style]));
+      polyStyle.appendChild(color);
+      styleElement.appendChild(polyStyle);
     }
-    xmlPut.rise();
+
+    document.appendChild(styleElement);
   }
 }
 
@@ -496,9 +502,14 @@ void kml::update(qtpointitem *item) {
   tagname.appendChild(newname);
 
   QDomElement tagstyle = item->element.firstChildElement("styleUrl");
-  QDomText newstyle = doc->createTextNode("#" + item->style);
-  tagstyle.removeChild(tagstyle.childNodes().at(0));
-  tagstyle.appendChild(newstyle);
+  if (tagstyle.isNull()) {
+    tagstyle = doc->createElement("styleUrl");
+    item->element.insertBefore(tagstyle, item->element.firstChildElement("Point"));
+  }
+  QString pointStyle = item->style.isEmpty() ? "sn_place" : item->style;
+  while (!tagstyle.firstChild().isNull())
+    tagstyle.removeChild(tagstyle.firstChild());
+  tagstyle.appendChild(doc->createTextNode("#" + pointStyle));
 
   QDomElement coord = item->element.firstChildElement("Point");
   coord = coord.firstChildElement("coordinates");
@@ -546,8 +557,19 @@ void kml::update(qtcircleitem *item) {
   QDomElement tagname = item->element.firstChildElement("name");
   QDomText newname =
       doc->createTextNode(QString::fromStdString(item->center->name));
-  tagname.removeChild(tagname.childNodes().at(0));
+  while (!tagname.firstChild().isNull())
+    tagname.removeChild(tagname.firstChild());
   tagname.appendChild(newname);
+
+  QDomElement tagstyle = item->element.firstChildElement("styleUrl");
+  if (tagstyle.isNull()) {
+    tagstyle = doc->createElement("styleUrl");
+    item->element.insertBefore(tagstyle, item->element.firstChildElement("Polygon"));
+  }
+  QString circleStyle = item->style.isEmpty() ? "sn_cir" : item->style;
+  while (!tagstyle.firstChild().isNull())
+    tagstyle.removeChild(tagstyle.firstChild());
+  tagstyle.appendChild(doc->createTextNode("#" + circleStyle));
 
   QDomElement coord = item->element.firstChildElement("Polygon");
   coord = coord.firstChildElement("outerBoundaryIs");
@@ -569,83 +591,79 @@ void kml::update(qtcircleitem *item) {
 }
 
 void kml::update(QString style, QString modelStyle) {
-  QXmlGet xmlGet = QXmlGet(*doc);
-  QDomElement e = QDomElement();
-
-  if (xmlGet.find("Document")) {
-    xmlGet.descend();
-    xmlGet = xmlGet.restricted();
-  }
-
-  if (sty->mappedStyle[style].contains(style)) {
+  if (sty->mappedStyle.contains(style) && !sty->mappedStyle[style].isEmpty())
     style = sty->mappedStyle[style];
-  }
 
-  while (xmlGet.findNext("Style")) {
-    QString styleTest = xmlGet.getAttributeString("id");
-    if (styleTest == style) {
-      styleTest = style;
-      e = xmlGet.element();
+  QDomElement document = doc->elementsByTagName("Document").at(0).toElement();
+  if (document.isNull())
+    return;
+
+  QDomElement styleElement;
+  QDomNodeList styles = doc->elementsByTagName("Style");
+  for (int i = 0; i < styles.size(); ++i) {
+    QDomElement candidate = styles.at(i).toElement();
+    if (candidate.attribute("id") == style) {
+      styleElement = candidate;
+      break;
     }
   }
 
-  QXmlPut xmlPut = QXmlPut(xmlGet);
+  if (styleElement.isNull()) {
+    styleElement = doc->createElement("Style");
+    styleElement.setAttribute("id", style);
+    document.appendChild(styleElement);
 
-  if (e.isNull()) {
-    xmlPut.descend("Style");
-    xmlPut.setAttributeString("id", style);
-    xmlPut.descend("IconStyle");
-    xmlPut.descend("Icon");
-    xmlPut.putString("href", sty->mappedUrl[style].toString());
-    xmlPut.rise();
-    xmlPut.putInt("scale", 1);
-    xmlPut.rise();
-  } else {
-    xmlGet.goTo(e);
-    xmlGet.findAndDescend("Style");
-    e = xmlGet.element();
+    QDomElement iconStyle = doc->createElement("IconStyle");
+    QDomElement icon = doc->createElement("Icon");
+    QDomElement href = doc->createElement("href");
+    href.appendChild(doc->createTextNode(sty->mappedUrl.value(style).toString()));
+    icon.appendChild(href);
+    iconStyle.appendChild(icon);
+    QDomElement scale = doc->createElement("scale");
+    scale.appendChild(doc->createTextNode("1"));
+    iconStyle.appendChild(scale);
+    styleElement.appendChild(iconStyle);
   }
 
   if (sty->mappedLineColor.contains(modelStyle)) {
-
-    QDomElement lineStyle;
-
-    if (!xmlGet.findNext("LineStyle")) {
+    QDomElement lineStyle = styleElement.firstChildElement("LineStyle");
+    if (lineStyle.isNull()) {
       lineStyle = doc->createElement("LineStyle");
-      e.appendChild(lineStyle);
-    } else {
-      lineStyle = e.firstChildElement("LineStyle");
-      lineStyle.removeChild(lineStyle.firstChild());
-      lineStyle.removeChild(lineStyle.firstChild());
+      styleElement.appendChild(lineStyle);
     }
 
-    QDomElement ecolor = doc->createElement("color");
-    QDomElement ewidth = doc->createElement("width");
-    QDomText newcolor = doc->createTextNode(sty->mappedLineColor[modelStyle]);
-    QDomText newwidth = doc->createTextNode(sty->mappedLineWidth[modelStyle]);
-    ecolor.appendChild(newcolor);
-    ewidth.appendChild(newwidth);
+    QDomElement color = lineStyle.firstChildElement("color");
+    if (color.isNull()) {
+      color = doc->createElement("color");
+      lineStyle.appendChild(color);
+    }
+    while (!color.firstChild().isNull()) color.removeChild(color.firstChild());
+    color.appendChild(doc->createTextNode(sty->mappedLineColor.value(modelStyle)));
+
+    QDomElement width = lineStyle.firstChildElement("width");
+    if (width.isNull()) {
+      width = doc->createElement("width");
+      lineStyle.appendChild(width);
+    }
+    while (!width.firstChild().isNull()) width.removeChild(width.firstChild());
+    width.appendChild(doc->createTextNode(sty->mappedLineWidth.value(modelStyle)));
   }
 
   if (sty->mappedPolyColor.contains(modelStyle)) {
-
-    QDomElement polyStyle;
-
-    if (!xmlGet.findNext("PolyStyle")) {
+    QDomElement polyStyle = styleElement.firstChildElement("PolyStyle");
+    if (polyStyle.isNull()) {
       polyStyle = doc->createElement("PolyStyle");
-      e.appendChild(polyStyle);
-    } else {
-      polyStyle = e.firstChildElement("PolyStyle");
-      polyStyle.removeChild(polyStyle.firstChild());
+      styleElement.appendChild(polyStyle);
     }
 
-    QDomElement pcolor = doc->createElement("color");
-    QDomText newpolycolor =
-        doc->createTextNode(sty->mappedLineColor[modelStyle]);
-    pcolor.appendChild(newpolycolor);
+    QDomElement color = polyStyle.firstChildElement("color");
+    if (color.isNull()) {
+      color = doc->createElement("color");
+      polyStyle.appendChild(color);
+    }
+    while (!color.firstChild().isNull()) color.removeChild(color.firstChild());
+    color.appendChild(doc->createTextNode(sty->mappedPolyColor.value(modelStyle)));
   }
-
-  *doc = xmlPut.document();
 
   this->save();
 }
@@ -653,36 +671,52 @@ void kml::update(QString style, QString modelStyle) {
 void kml::kmz2kmltmp() {
   this->zfilename = this->filename;
 
-  filename.replace(QString("kmz"), QString("kml"));
-
-  if (dirtmp.isValid()) {
-    filename = dirtmp.path() + QDir::separator() + QFileInfo(this->filename).fileName();
-  } else {
+  if (!dirtmp.isValid()) {
     QApplication::restoreOverrideCursor();
     QMessageBox::critical(parent, "Erro",
                           "Falha ao criar pasta de trabalho temporária.");
     QApplication::quit();
+    return;
   }
 
 #ifdef QUAZIP
+  JlCompress::extractDir(zfilename, dirtmp.path());
 
-  QuaZip zip( this->filename );
+  QString extractedKml;
+  QDirIterator it(dirtmp.path(), QStringList() << "*.kml", QDir::Files,
+                  QDirIterator::Subdirectories);
+  while (it.hasNext()) {
+    QString candidate = it.next();
+    if (QFileInfo(candidate).fileName().compare("doc.kml", Qt::CaseInsensitive) == 0) {
+      extractedKml = candidate;
+      break;
+    }
+    if (extractedKml.isEmpty())
+      extractedKml = candidate;
+  }
 
-  qDebug() << "Original file " << zfilename;
-  qDebug() << "Working on " << filename;
+  if (extractedKml.isEmpty()) {
+    QApplication::restoreOverrideCursor();
+    QMessageBox::critical(parent, "Erro",
+                          "Nenhum arquivo KML encontrado dentro do KMZ.");
+    QApplication::quit();
+    return;
+  }
+  filename = extractedKml;
 
-  JlCompress::extractDir( zfilename, dirtmp.path() );
+  //qDebug() << "Original file " << zfilename;
+  //qDebug() << "Working on " << filename;
 #else
   qDebug() << "Quazip option was not compiled!";
   QMessageBox::critical(parent, "Erro",
-                            "Esta versão não foi compilada com suporte a kmz!");
+                        "Esta versão não foi compilada com suporte a kmz!");
 #endif
 }
 
 void kml::kmltmp2kmz() {
 #ifdef QUAZIP
   JlCompress::compressDir( zfilename, dirtmp.path() + QDir::separator() );
-  qDebug() << "Writting " << zfilename;
+  //qDebug() << "Writting " << zfilename;
 #endif
 }
 

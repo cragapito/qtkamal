@@ -31,16 +31,14 @@ styleFold::styleFold() {
   mappedLineColor.insert("sn_cir", "7f00aaff");
   mappedLineWidth.insert("sn_man", "10");
   mappedLineWidth.insert("sn_erm", "10");
-  mappedLineWidth.insert("sn_cir", "1,4");
+  mappedLineWidth.insert("sn_cir", "1.4");
 
   mappedPolyColor.insert("sn_cir", "66ffffaa");
 }
 
 void styleFold::setIconStyle(const QString style, QTreeWidgetItem *wt) {
   if (!iconStyle.contains(style)) {
-    std::cerr << "Ícone para estilo '" + style.toStdString() +
-                     "'' não definido."
-              << std::endl;
+    qDebug() << "Ícone para estilo '" + style.toStdString() + "'' não definido.";
     return;
   }
 
@@ -71,9 +69,7 @@ void styleFold::addMappedStyle(QString from, QString to) {
 
   mappedStyle.insert(from, to);
   addStyle(from, mappedUrl.value(to));
-  std::cerr << "Mapeando estilo " + from.toStdString() + " para " +
-                   to.toStdString()
-            << std::endl;
+  qDebug() << "Mapeando estilo " + from.toStdString() + " para " + to.toStdString();
 }
 
 bool styleFold::isInternalStyle(QString style) {

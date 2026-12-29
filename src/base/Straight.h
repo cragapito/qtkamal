@@ -2,7 +2,6 @@
 #define STRAIGHT_H_
 
 #include "Point.h"
-#include <assert.h>
 
 class Straight {
 
@@ -19,6 +18,8 @@ public:
 
 	Straight(const Point &pt, const double ang);
 	Straight(const Point &A, const Point &B);
+
+	bool isValid() const;
 
 	friend std::ostream& operator<< ( std::ostream& o, const Straight *s );
 };

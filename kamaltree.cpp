@@ -5,7 +5,6 @@
 #include "utils/qtpointitem.h"
 #include "utils/qtcircleitem.h"
 
-#include <QDebug>
 #include <QApplication>
 #include <QDragLeaveEvent>
 
@@ -61,7 +60,6 @@ void kamalTree::dropEvent(QDropEvent *event)
 {
     QTreeWidgetItem *target = itemAt(event->pos());
     if ( !target ) {
-        qDebug() << "Falha ao executar a ação";
         event->ignore();
         return;
     }
@@ -90,7 +88,7 @@ void kamalTree::dropEvent(QDropEvent *event)
         auto *circle = dynamic_cast<qtcircleitem*>(item);
 
         if ( !beam && !point && !circle ) {
-            qDebug() << "dynamic_cast fail -> item unsupported";
+            // item unsupported
             continue;
         }
 
@@ -149,14 +147,26 @@ void kamalTree::dropEvent(QDropEvent *event)
 
 void kamalTree::clearOldHandler()
 {
-    QTreeWidgetItemIterator it( this );
+    QList<QTreeWidgetItem *> disabledItems;
+
+    QTreeWidgetItemIterator it(this);
     while (*it) {
-        QTreeWidgetItemIterator child ( it );
-        while (*child) {
-            if ((*child)->isDisabled()) delete *child;
-            child++;
-        }
-        it++;
+        if ((*it)->isDisabled())
+            disabledItems.append(*it);
+        ++it;
+    }
+
+    for (QTreeWidgetItem *item : disabledItems) {
+        if (!item)
+            continue;
+
+        QTreeWidgetItem *parent = item->parent();
+        if (parent)
+            parent->removeChild(item);
+        else
+            takeTopLevelItem(indexOfTopLevelItem(item));
+
+        delete item;
     }
 }
 

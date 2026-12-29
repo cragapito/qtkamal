@@ -1,0 +1,329 @@
+==> Gerando Makefiles com qmake...
+==> Compilando testes...
+cd tst_base/ && ( test -e Makefile || /usr/lib/qt5/bin/qmake -o Makefile /home/cleyton/compile/qtkamal/unit_tests/tst_base/tst_base.pro ) && make -f Makefile 
+make[1]: Entering directory '/home/cleyton/compile/qtkamal/unit_tests/build/tst_base'
+make[1]: Nothing to be done for 'first'.
+make[1]: Leaving directory '/home/cleyton/compile/qtkamal/unit_tests/build/tst_base'
+cd tst_geo/ && ( test -e Makefile || /usr/lib/qt5/bin/qmake -o Makefile /home/cleyton/compile/qtkamal/unit_tests/tst_geo/tst_geo.pro ) && make -f Makefile 
+make[1]: Entering directory '/home/cleyton/compile/qtkamal/unit_tests/build/tst_geo'
+make[1]: Nothing to be done for 'first'.
+make[1]: Leaving directory '/home/cleyton/compile/qtkamal/unit_tests/build/tst_geo'
+cd tst_linearsolver/ && ( test -e Makefile || /usr/lib/qt5/bin/qmake -o Makefile /home/cleyton/compile/qtkamal/unit_tests/tst_linearsolver/tst_linearsolver.pro ) && make -f Makefile 
+make[1]: Entering directory '/home/cleyton/compile/qtkamal/unit_tests/build/tst_linearsolver'
+make[1]: Nothing to be done for 'first'.
+make[1]: Leaving directory '/home/cleyton/compile/qtkamal/unit_tests/build/tst_linearsolver'
+cd tst_config/ && ( test -e Makefile || /usr/lib/qt5/bin/qmake -o Makefile /home/cleyton/compile/qtkamal/unit_tests/tst_config/tst_config.pro ) && make -f Makefile 
+make[1]: Entering directory '/home/cleyton/compile/qtkamal/unit_tests/build/tst_config'
+make[1]: Nothing to be done for 'first'.
+make[1]: Leaving directory '/home/cleyton/compile/qtkamal/unit_tests/build/tst_config'
+cd tst_stylefold/ && ( test -e Makefile || /usr/lib/qt5/bin/qmake -o Makefile /home/cleyton/compile/qtkamal/unit_tests/tst_stylefold/tst_stylefold.pro ) && make -f Makefile 
+make[1]: Entering directory '/home/cleyton/compile/qtkamal/unit_tests/build/tst_stylefold'
+make[1]: Nothing to be done for 'first'.
+make[1]: Leaving directory '/home/cleyton/compile/qtkamal/unit_tests/build/tst_stylefold'
+cd tst_qxmlputget/ && ( test -e Makefile || /usr/lib/qt5/bin/qmake -o Makefile /home/cleyton/compile/qtkamal/unit_tests/tst_qxmlputget/tst_qxmlputget.pro ) && make -f Makefile 
+make[1]: Entering directory '/home/cleyton/compile/qtkamal/unit_tests/build/tst_qxmlputget'
+make[1]: Nothing to be done for 'first'.
+make[1]: Leaving directory '/home/cleyton/compile/qtkamal/unit_tests/build/tst_qxmlputget'
+cd tst_qtitems/ && ( test -e Makefile || /usr/lib/qt5/bin/qmake -o Makefile /home/cleyton/compile/qtkamal/unit_tests/tst_qtitems/tst_qtitems.pro ) && make -f Makefile 
+make[1]: Entering directory '/home/cleyton/compile/qtkamal/unit_tests/build/tst_qtitems'
+make[1]: Nothing to be done for 'first'.
+make[1]: Leaving directory '/home/cleyton/compile/qtkamal/unit_tests/build/tst_qtitems'
+cd tst_gbcoordinates/ && ( test -e Makefile || /usr/lib/qt5/bin/qmake -o Makefile /home/cleyton/compile/qtkamal/unit_tests/tst_gbcoordinates/tst_gbcoordinates.pro ) && make -f Makefile 
+make[1]: Entering directory '/home/cleyton/compile/qtkamal/unit_tests/build/tst_gbcoordinates'
+make[1]: Nothing to be done for 'first'.
+make[1]: Leaving directory '/home/cleyton/compile/qtkamal/unit_tests/build/tst_gbcoordinates'
+cd tst_kml/ && ( test -e Makefile || /usr/lib/qt5/bin/qmake -o Makefile /home/cleyton/compile/qtkamal/unit_tests/tst_kml/tst_kml.pro ) && make -f Makefile 
+make[1]: Entering directory '/home/cleyton/compile/qtkamal/unit_tests/build/tst_kml'
+make[1]: Nothing to be done for 'first'.
+make[1]: Leaving directory '/home/cleyton/compile/qtkamal/unit_tests/build/tst_kml'
+cd tst_kamaltree/ && ( test -e Makefile || /usr/lib/qt5/bin/qmake -o Makefile /home/cleyton/compile/qtkamal/unit_tests/tst_kamaltree/tst_kamaltree.pro ) && make -f Makefile 
+make[1]: Entering directory '/home/cleyton/compile/qtkamal/unit_tests/build/tst_kamaltree'
+make[1]: Nothing to be done for 'first'.
+make[1]: Leaving directory '/home/cleyton/compile/qtkamal/unit_tests/build/tst_kamaltree'
+cd tst_qtkamal/ && ( test -e Makefile || /usr/lib/qt5/bin/qmake -o Makefile /home/cleyton/compile/qtkamal/unit_tests/tst_qtkamal/tst_qtkamal.pro ) && make -f Makefile 
+make[1]: Entering directory '/home/cleyton/compile/qtkamal/unit_tests/build/tst_qtkamal'
+make[1]: Nothing to be done for 'first'.
+make[1]: Leaving directory '/home/cleyton/compile/qtkamal/unit_tests/build/tst_qtkamal'
+==> Executando testes (QT_QPA_PLATFORM=offscreen)...
+
+------------------------------------------------------------
+ Executando: tst_base
+------------------------------------------------------------
+********* Start testing of TestBase *********
+Config: Using QtTest library 5.15.13, Qt 5.15.13 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 13.2.0), ubuntu 24.04
+PASS   : TestBase::initTestCase()
+PASS   : TestBase::point_defaultConstructor()
+PASS   : TestBase::point_parameterizedConstructor()
+PASS   : TestBase::point_distance_sameQuadrant()
+PASS   : TestBase::point_distance_zero()
+PASS   : TestBase::point_distance_oppositeSigns()
+PASS   : TestBase::point_special_right_triangles()
+PASS   : TestBase::point_streamOperator()
+PASS   : TestBase::straight_fromPointAndAngle(horizontal_0deg)
+PASS   : TestBase::straight_fromPointAndAngle(diagonal_45deg)
+PASS   : TestBase::straight_fromPointAndAngle(vertical_90deg)
+PASS   : TestBase::straight_fromPointAndAngle(negative_-30deg)
+PASS   : TestBase::straight_fromPointAndAngle(obtuse_135deg)
+PASS   : TestBase::straight_fromTwoPoints()
+PASS   : TestBase::straight_fromTwoPoints_vertical()
+PASS   : TestBase::straight_fromTwoPoints_identical_bug()
+PASS   : TestBase::straight_isValid_invalidCases()
+PASS   : TestBase::straight_streamOperator()
+PASS   : TestBase::template_realData()
+PASS   : TestBase::cleanupTestCase()
+Totals: 20 passed, 0 failed, 0 skipped, 0 blacklisted, 4ms
+********* Finished testing of TestBase *********
+
+------------------------------------------------------------
+ Executando: tst_geo
+------------------------------------------------------------
+********* Start testing of TestGeo *********
+Config: Using QtTest library 5.15.13, Qt 5.15.13 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 13.2.0), ubuntu 24.04
+PASS   : TestGeo::initTestCase()
+PASS   : TestGeo::coord_defaultConstructor()
+PASS   : TestGeo::coord_decimalConstructor()
+PASS   : TestGeo::coord_gmsConstructor_southWest()
+PASS   : TestGeo::coord_gmsConstructor_northEast()
+PASS   : TestGeo::coord_setGMS_zeroDegrees()
+PASS   : TestGeo::coord_haversine_zero()
+PASS   : TestGeo::coord_haversine_knownCities()
+PASS   : TestGeo::coord_haversine_oneDegreeLat()
+PASS   : TestGeo::coord_haversine_symmetry()
+PASS   : TestGeo::coord_isValid_cases()
+PASS   : TestGeo::coord_haversine_antipodalAndInvalid()
+PASS   : TestGeo::coord_streamOperator()
+PASS   : TestGeo::beam_defaultConstructor()
+PASS   : TestGeo::beam_sourceConstructor()
+PASS   : TestGeo::beam_initialState_isDegenerate()
+PASS   : TestGeo::beam_proj_cardinalDirections(norte_0)
+PASS   : TestGeo::beam_proj_cardinalDirections(leste_90)
+PASS   : TestGeo::beam_proj_cardinalDirections(sul_180)
+PASS   : TestGeo::beam_proj_cardinalDirections(oeste_270)
+PASS   : TestGeo::beam_proj_distanceMatchesHaversine()
+PASS   : TestGeo::beam_proj_zeroDistance_degenerateAndKeepsAzimute()
+PASS   : TestGeo::beam_proj_invalidInputs_zeroesLine()
+PASS   : TestGeo::beam_proj_crossAntimeridian_staysValid()
+PASS   : TestGeo::beam_azimute_withoutScope()
+PASS   : TestGeo::beam_azimute_roundTrip()
+PASS   : TestGeo::beam_proj_eastWestOnEquator_checkStraight()
+PASS   : TestGeo::beam_subclasses_construct()
+PASS   : TestGeo::beam_streamOperator()
+PASS   : TestGeo::template_realCoordinatesAndBearings()
+PASS   : TestGeo::cleanupTestCase()
+Totals: 31 passed, 0 failed, 0 skipped, 0 blacklisted, 0ms
+********* Finished testing of TestGeo *********
+
+------------------------------------------------------------
+ Executando: tst_linearsolver
+------------------------------------------------------------
+********* Start testing of TestLinearSolver *********
+Config: Using QtTest library 5.15.13, Qt 5.15.13 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 13.2.0), ubuntu 24.04
+PASS   : TestLinearSolver::initTestCase()
+PASS   : TestLinearSolver::solve_twoOrthogonalLines()
+PASS   : TestLinearSolver::solve_twoDiagonalLines()
+PASS   : TestLinearSolver::solve_threeLinesConsistent()
+PASS   : TestLinearSolver::solve_threeLinesOverdeterminedWithNoise()
+PASS   : TestLinearSolver::solve_twoBeamsIntersecting()
+PASS   : TestLinearSolver::getters_returnFormattedStrings()
+PASS   : TestLinearSolver::getters_beforeSolve_safe()
+PASS   : TestLinearSolver::solve_insufficientData_throws()
+PASS   : TestLinearSolver::solve_filtersDegenerateAndInvalidLines()
+PASS   : TestLinearSolver::solve_parallelLines_throws(horizontal_parallel)
+PASS   : TestLinearSolver::solve_parallelLines_throws(vertical_parallel)
+PASS   : TestLinearSolver::solve_parallelLines_throws(diagonal_parallel)
+PASS   : TestLinearSolver::solve_parallelLines_throws(antiparallel_0_180)
+PASS   : TestLinearSolver::solve_parallelLines_throws(coincident)
+PASS   : TestLinearSolver::solve_parallelLines_throws(three_parallel)
+PASS   : TestLinearSolver::solve_parallelLines_throws(parallel_with_degenerate)
+PASS   : TestLinearSolver::solve_parallelLines_throws(nearly_parallel_1e-8deg)
+PASS   : TestLinearSolver::solve_unnormalizedScaleInvariant()
+PASS   : TestLinearSolver::template_realTriangulation()
+PASS   : TestLinearSolver::cleanupTestCase()
+Totals: 21 passed, 0 failed, 0 skipped, 0 blacklisted, 1ms
+********* Finished testing of TestLinearSolver *********
+
+------------------------------------------------------------
+ Executando: tst_config
+------------------------------------------------------------
+********* Start testing of TestConfig *********
+Config: Using QtTest library 5.15.13, Qt 5.15.13 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 13.2.0), ubuntu 24.04
+PASS   : TestConfig::initTestCase()
+PASS   : TestConfig::defaults_whenNoIniFile()
+PASS   : TestConfig::saveAndReload_persistsValues()
+PASS   : TestConfig::reset_removesIniFile()
+PASS   : TestConfig::reset_inMemoryFields()
+PASS   : TestConfig::cleanupTestCase()
+Totals: 6 passed, 0 failed, 0 skipped, 0 blacklisted, 11ms
+********* Finished testing of TestConfig *********
+
+------------------------------------------------------------
+ Executando: tst_stylefold
+------------------------------------------------------------
+********* Start testing of TestStyleFold *********
+Config: Using QtTest library 5.15.13, Qt 5.15.13 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 13.2.0), ubuntu 24.04
+PASS   : TestStyleFold::initTestCase()
+PASS   : TestStyleFold::constructor_registersInternalStyles()
+PASS   : TestStyleFold::isInternalStyle_checksKnownAndUnknown()
+PASS   : TestStyleFold::mappedLineWidth_decimalSeparator_bug()
+PASS   : TestStyleFold::setIconStyle_internalStyle_setsIcon()
+PASS   : TestStyleFold::setIconStyle_unknownStyle_doesNotCrash()
+PASS   : TestStyleFold::addStyle_duplicateIgnored()
+PASS   : TestStyleFold::addStyle_emptyUrl_registersPendingIcon()
+PASS   : TestStyleFold::addMappedStyle_mapsToExistingUrl()
+PASS   : TestStyleFold::solvePendingIcons_safeWhenEmpty()
+PASS   : TestStyleFold::cleanupTestCase()
+Totals: 11 passed, 0 failed, 0 skipped, 0 blacklisted, 18ms
+********* Finished testing of TestStyleFold *********
+
+------------------------------------------------------------
+ Executando: tst_qxmlputget
+------------------------------------------------------------
+********* Start testing of TestQXmlPutGet *********
+Config: Using QtTest library 5.15.13, Qt 5.15.13 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 13.2.0), ubuntu 24.04
+PASS   : TestQXmlPutGet::initTestCase()
+PASS   : TestQXmlPutGet::putAndGet_primitives()
+PASS   : TestQXmlPutGet::putAndGet_attributes()
+PASS   : TestQXmlPutGet::putAndGet_vectorsAndContainers()
+PASS   : TestQXmlPutGet::descendRiseAndRestricted()
+PASS   : TestQXmlPutGet::saveAndLoad_roundTrip()
+PASS   : TestQXmlPutGet::load_invalidAndMissingFiles()
+PASS   : TestQXmlPutGet::findNext_iteratesSiblings()
+PASS   : TestQXmlPutGet::cleanupTestCase()
+Totals: 9 passed, 0 failed, 0 skipped, 0 blacklisted, 1ms
+********* Finished testing of TestQXmlPutGet *********
+
+------------------------------------------------------------
+ Executando: tst_qtitems
+------------------------------------------------------------
+********* Start testing of TestQtItems *********
+Config: Using QtTest library 5.15.13, Qt 5.15.13 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 13.2.0), ubuntu 24.04
+PASS   : TestQtItems::initTestCase()
+PASS   : TestQtItems::pointItem_defaultsAndFlags()
+PASS   : TestQtItems::pointItem_setText_syncsCoordinateName()
+PASS   : TestQtItems::pointItem_setText_emptyBehavior()
+PASS   : TestQtItems::beamItem_defaultsAndFlags()
+PASS   : TestQtItems::beamItem_setText_syncsBeamName()
+PASS   : TestQtItems::beamItem_types()
+PASS   : TestQtItems::circleItem_defaultsAndFlags()
+PASS   : TestQtItems::circleItem_setText_syncsCenterName()
+PASS   : TestQtItems::circleItem_calc_fullCircle()
+PASS   : TestQtItems::circleItem_calc_sector()
+PASS   : TestQtItems::circleItem_calc_invalidPoints()
+PASS   : TestQtItems::template_realCircleData()
+PASS   : TestQtItems::cleanupTestCase()
+Totals: 14 passed, 0 failed, 0 skipped, 0 blacklisted, 1ms
+********* Finished testing of TestQtItems *********
+
+------------------------------------------------------------
+ Executando: tst_gbcoordinates
+------------------------------------------------------------
+********* Start testing of TestGbCoordinates *********
+Config: Using QtTest library 5.15.13, Qt 5.15.13 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 13.2.0), ubuntu 24.04
+PASS   : TestGbCoordinates::initTestCase()
+PASS   : TestGbCoordinates::editCoordinates_andReturnCoord_southWest()
+PASS   : TestGbCoordinates::editCoordinates_andReturnCoord_northEast()
+PASS   : TestGbCoordinates::editCoordinates_longitudeLimit_operational()
+PASS   : TestGbCoordinates::editCoordinates_zeroDegrees()
+PASS   : TestGbCoordinates::lonseg_emitsEditDone()
+PASS   : TestGbCoordinates::dialogs_constructCleanly()
+PASS   : TestGbCoordinates::cleanupTestCase()
+Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 24ms
+********* Finished testing of TestGbCoordinates *********
+
+------------------------------------------------------------
+ Executando: tst_kml
+------------------------------------------------------------
+********* Start testing of TestKml *********
+Config: Using QtTest library 5.15.13, Qt 5.15.13 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 13.2.0), ubuntu 24.04
+PASS   : TestKml::initTestCase()
+PASS   : TestKml::newFile_createsValidKmlSkeletonAndHeader()
+PASS   : TestKml::newFile_includesInternalStyles()
+PASS   : TestKml::addStylesToFile_addsAllMappedStylesWhenEmpty()
+PASS   : TestKml::addStylesToFile_addsMissingStylesToExistingDocument()
+PASS   : TestKml::readfile_validSample_parsesAllEntityTypes()
+PASS   : TestKml::readfile_minimalSample_parsesSinglePoint()
+PASS   : TestKml::readfile_nestedFolders_parsesRecursively()
+QWARN  : TestKml::readfile_corruptedFile_returnsFalse() This plugin does not support propagateSizeHints()
+PASS   : TestKml::readfile_corruptedFile_returnsFalse()
+QWARN  : TestKml::readfile_missingFile_returnsFalse() This plugin does not support propagateSizeHints()
+PASS   : TestKml::readfile_missingFile_returnsFalse()
+PASS   : TestKml::readfile_stylesAndStyleMap_registered()
+PASS   : TestKml::readfile_secondFile_disablesPreviousItems()
+PASS   : TestKml::readfile_polygonCenterWithoutSpace()
+PASS   : TestKml::readfile_placemarkWithoutName_skipped()
+PASS   : TestKml::readfile_styleUrlBeforeName()
+PASS   : TestKml::readfile_multiGeometryWithoutAttributes_defaultsToZero()
+PASS   : TestKml::readfile_multipleGeometriesInSamePlacemark()
+PASS   : TestKml::readfile_nonStandardExtensionEndingInZ_note()
+PASS   : TestKml::update_point_createsAndModifiesPlacemark()
+PASS   : TestKml::update_point_emptyStyle()
+PASS   : TestKml::update_point_reenablesDisabledItem()
+PASS   : TestKml::update_beam_manAndErm_createsAndModifiesPlacemark()
+PASS   : TestKml::update_beam_customStylePreserved()
+PASS   : TestKml::update_circle_fullCircleAndSector()
+PASS   : TestKml::update_circleUpdatesStyleUrl()
+PASS   : TestKml::update_styleCreatesOrUpdatesLineStyle()
+PASS   : TestKml::save_withoutExtension_appendsKmz()
+PASS   : TestKml::save_rejectsUnsupportedExtension()
+PASS   : TestKml::remove_pointBeamCircle_deletesFromDocument()
+PASS   : TestKml::remove_genericTreeItem_doesNotCrash()
+PASS   : TestKml::kmz_roundTrip_sameBaseName()
+PASS   : TestKml::kmz_docKmlStandardName()
+PASS   : TestKml::kmz_pathContainingKmzSubstring()
+PASS   : TestKml::template_readRealKmlFile()
+PASS   : TestKml::template_createMissionAndSaveKml()
+PASS   : TestKml::cleanupTestCase()
+Totals: 36 passed, 0 failed, 0 skipped, 0 blacklisted, 157ms
+********* Finished testing of TestKml *********
+
+------------------------------------------------------------
+ Executando: tst_kamaltree
+------------------------------------------------------------
+********* Start testing of TestKamalTree *********
+Config: Using QtTest library 5.15.13, Qt 5.15.13 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 13.2.0), ubuntu 24.04
+PASS   : TestKamalTree::initTestCase()
+PASS   : TestKamalTree::constructor_createsFourGroupsWithIconsAndFlags()
+PASS   : TestKamalTree::constructor_invisibleRootFlags()
+PASS   : TestKamalTree::setStyleFold_acceptsValidPointer()
+PASS   : TestKamalTree::toCircle_fromPoint_createsCircleWithConfigDefaults()
+PASS   : TestKamalTree::dropBeam_copyToPoints_createsPointAndEmitsSignal()
+PASS   : TestKamalTree::dropBeam_copyToManualBeams_createsManBeam()
+PASS   : TestKamalTree::dropBeam_copyToErmBeams_createsErmBeam()
+PASS   : TestKamalTree::dropBeam_copyToArea_createsSectorCircle()
+PASS   : TestKamalTree::dropBeam_copyOntoChildItem_usesParentGroup()
+PASS   : TestKamalTree::dropPoint_copyToArea_createsCircle()
+PASS   : TestKamalTree::dropCircle_copyToPoints_createsPoint()
+PASS   : TestKamalTree::dropOnEmptySpace_ignoresEventWithoutLeakingCursor()
+PASS   : TestKamalTree::dropMultiSelect_moveToErmBeams_convertsAndRemovesOriginals()
+PASS   : TestKamalTree::dropDisabledItem_moveIsIgnored()
+PASS   : TestKamalTree::dropPoint_moveOntoSameGroup_keepsItem()
+PASS   : TestKamalTree::removeChild_removesItemFromGroupAndKml()
+PASS   : TestKamalTree::clearOldHandler_safeWhenNoDisabledItems()
+PASS   : TestKamalTree::clearOldHandler_removesDisabledItemsOnly()
+PASS   : TestKamalTree::template_beamConversionsWorkflow()
+PASS   : TestKamalTree::cleanupTestCase()
+Totals: 21 passed, 0 failed, 0 skipped, 0 blacklisted, 100ms
+********* Finished testing of TestKamalTree *********
+
+------------------------------------------------------------
+ Executando: tst_qtkamal
+------------------------------------------------------------
+********* Start testing of TestQtKamal *********
+Config: Using QtTest library 5.15.13, Qt 5.15.13 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 13.2.0), ubuntu 24.04
+PASS   : TestQtKamal::initTestCase()
+PASS   : TestQtKamal::constructor_initializesActionsAndTree()
+PASS   : TestQtKamal::args_loadsKmlFile()
+PASS   : TestQtKamal::dragEnterEvent_acceptsKmlAndKmz_rejectsOthers()
+PASS   : TestQtKamal::dropEvent_loadsKml()
+PASS   : TestQtKamal::checkTargetFunction_enablesToCircleWhenPointExists()
+PASS   : TestQtKamal::checkTargetFunction_enablesTrTargetWithSufficientAngleDiff()
+PASS   : TestQtKamal::checkTargetFunction_disablesTrTargetWithParallelBeams()
+PASS   : TestQtKamal::actionToCircle_convertsAllPoints()
+PASS   : TestQtKamal::actionTrTarget_computesIntersectionPoint()
+QWARN  : TestQtKamal::actionTrTarget_invalidBeams_showsWarningAndRestoresCursor() This plugin does not support propagateSizeHints()
+PASS   : TestQtKamal::actionTrTarget_invalidBeams_showsWarningAndRestoresCursor()
+PASS   : TestQtKamal::cleanupTestCase()
+Totals: 12 passed, 0 failed, 0 skipped, 0 blacklisted, 142ms
+********* Finished testing of TestQtKamal *********
+
+==> Todos os 11 conjuntos de testes finalizaram sem falhas inesperadas.
