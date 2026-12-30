@@ -38,7 +38,7 @@ styleFold::styleFold() {
 
 void styleFold::setIconStyle(const QString style, QTreeWidgetItem *wt) {
   if (!iconStyle.contains(style)) {
-    qDebug() << "Ícone para estilo '" + style.toStdString() + "'' não definido.";
+    qDebug() << "Ícone para estilo '" + style + "' não definido.";
     return;
   }
 
@@ -69,7 +69,7 @@ void styleFold::addMappedStyle(QString from, QString to) {
 
   mappedStyle.insert(from, to);
   addStyle(from, mappedUrl.value(to));
-  qDebug() << "Mapeando estilo " + from.toStdString() + " para " + to.toStdString();
+  qDebug() << "Mapeando estilo " + from + " para " + to;
 }
 
 bool styleFold::isInternalStyle(QString style) {

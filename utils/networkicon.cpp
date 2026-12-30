@@ -21,7 +21,7 @@ void NetworkIcon::request(QUrl url)
 void NetworkIcon::finishedSlot(QNetworkReply *reply )
 {
     if (reply->error() != QNetworkReply::NoError ) {
-        qDebug() << "Error bringing icon: " << reply->errorString().toStdString();
+        qDebug() << "Error bringing icon: " << reply->errorString();
     } else {
         QImageReader imageReader(reply);
         QImage pic = imageReader.read();
