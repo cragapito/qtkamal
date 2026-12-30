@@ -1,6 +1,6 @@
-#!/usr/local/bin/bash
+#!/bin/env bash
 
-base="0.9"
+base="1.0"
 
 # A subrevisão apontava para a árvore SVN. Agora migrada, segue as regras do GIT.
 # ver="$base.`svnversion -n`"
